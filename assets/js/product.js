@@ -3,7 +3,11 @@
 document.addEventListener('DOMContentLoaded', function () {
   var CI = window.CI, UI = window.UI, Cart = window.Cart, $ = UI.$, $$ = UI.$$, esc = UI.esc, I = UI.icons;
   var p = CI.byId(new URLSearchParams(location.search).get('id')) || CI.byId('sofa-ipe');
-  var st = { cor: p.cores[0].nome, tam: p.tamanhos ? p.tamanhos[0] : null, qtd: 1, foto: 0 };
+  // estofados: a cor vem da URL (?cor=slug); sem ela, ou com uma que não existe, a primeira disponível.
+  // st.c é a cor (objeto); st.cor é o nome dela, que vai para o carrinho e para o WhatsApp.
+  var estofado = !!p.tecidos;
+  var c0 = estofado ? CI.corInicial(p, new URLSearchParams(location.search).get('cor')) : p.cores[0];
+  var st = { c: c0, cor: c0.nome, tam: p.tamanhos ? p.tamanhos[0] : null, qtd: 1, foto: 0 };
   var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   document.title = p.nome + ' — Casa Interiores e Design';
@@ -13,17 +17,54 @@ document.addEventListener('DOMContentLoaded', function () {
     (p.sub ? sep + '<a href="' + catUrl + '&amp;sub=' + p.sub + '">' + esc(CI.subs[p.sub]) + '</a>' : '') +
     sep + '<span aria-current="page">' + esc(p.nome) + '</span>';
 
-  /* ---------- galeria ---------- */
-  var fotos = p.imgs.concat(p.ambientadas || []).map(function (fid, i) {
-    return { id: fid, alt: i >= p.imgs.length ? p.nome + ' em um ambiente decorado' : (i === 0 ? p.nome : p.nome + ', outro ângulo') };
-  });
+  /* ---------- galeria ----------
+     Estofados: 1) a foto de estúdio na cor escolhida, 2) o tecido de perto (a mesma foto ampliada num ponto do tecido),
+     3) as medidas desenhadas sobre a foto. Trocar a cor regrava as três sem remontar o trilho.
+     Demais peças: as fotos de produto e ambientadas, como na v1. */
+  var fotos = estofado
+    ? [{ tipo: 'cor' }, { tipo: 'perto' }, { tipo: 'medidas' }]
+    : p.imgs.concat(p.ambientadas || []).map(function (fid, i) {
+      return { id: fid, alt: i >= p.imgs.length ? p.nome + ' em um ambiente decorado' : (i === 0 ? p.nome : p.nome + ', outro ângulo') };
+    });
   var gal = $('[data-galeria]'), trilho = $('[data-trilho-gal]');
+  if (estofado) gal.classList.add('galeria-estudio');
   trilho.innerHTML = fotos.map(function (f, i) {
+    if (f.tipo === 'cor') return '<figure class="gal-slide gal-estudio"><img data-gal-cor alt="" width="896" height="1120" fetchpriority="high"></figure>';
+    if (f.tipo === 'perto') return '<figure class="gal-slide gal-perto" data-gal-perto role="img"><span class="gal-legenda kicker">Tecido de perto</span></figure>';
+    if (f.tipo === 'medidas') return '<figure class="gal-slide gal-estudio gal-medidas"><img data-gal-medidas alt="" width="896" height="1120" loading="lazy">' + cotas() + '<span class="gal-legenda kicker">Medidas · profundidade ' + p.dimensoes.p + ' cm</span></figure>';
     return '<figure class="gal-slide"><img src="' + CI.img(f.id, 1100, 1375) + '" alt="' + esc(f.alt) + '" width="1100" height="1375"' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + '></figure>';
   }).join('');
   $('[data-miniaturas]').innerHTML = fotos.map(function (f, i) {
-    return '<li><button type="button" class="gal-mini" data-foto="' + i + '" aria-label="Ver foto ' + (i + 1) + ' de ' + fotos.length + '"' + (i ? '' : ' aria-current="true"') + '><img src="' + CI.img(f.id, 200, 250) + '" alt="" width="100" height="125"></button></li>';
+    var dentro = f.tipo === 'perto' ? '<span class="gal-mini-perto" data-mini-perto></span>'
+      : '<img ' + (f.tipo ? 'data-mini-' + f.tipo : 'src="' + CI.img(f.id, 200, 250) + '"') + ' alt="" width="100" height="125">';
+    var nome = f.tipo === 'perto' ? 'o tecido de perto' : f.tipo === 'medidas' ? 'as medidas' : 'a foto ' + (i + 1) + ' de ' + fotos.length;
+    return '<li><button type="button" class="gal-mini" data-foto="' + i + '" aria-label="Ver ' + nome + '"' + (i ? '' : ' aria-current="true"') + '>' + dentro + '</button></li>';
   }).join('');
+
+  function atualizaGaleria() {
+    if (!estofado) return;
+    var g = CI.foto(st.c.foto, 'g'), m = CI.foto(st.c.foto, 'm'), ponto = p.recorte.perto[0] + '% ' + p.recorte.perto[1] + '%';
+    var ic = $('[data-gal-cor]'); ic.src = g; ic.alt = p.nome + ' em ' + st.c.nome;
+    var pe = $('[data-gal-perto]'); pe.style.backgroundImage = 'url("' + g + '")'; pe.style.backgroundPosition = ponto; pe.setAttribute('aria-label', st.c.nome + ' visto de perto');
+    $('[data-gal-medidas]').src = g;
+    $('[data-mini-cor]').src = m; $('[data-mini-medidas]').src = m;
+    var mp = $('[data-mini-perto]'); mp.style.backgroundImage = 'url("' + m + '")'; mp.style.backgroundPosition = ponto;
+  }
+
+  // cotas sobre a foto de estúdio (896 × 1120): largura abaixo da peça, altura ao lado e profundidade no canto
+  function cotas() {
+    var d = p.dimensoes, c = p.caixa, X = c[0] * 8.96, Y = c[1] * 11.2, W = c[2] * 8.96, H = c[3] * 11.2;
+    var yb = Math.min(Y + H + 46, 1036);
+    var dir = X + W + 44 <= 860, esq = !dir && X - 44 >= 30;
+    var xa = dir ? X + W + 44 : esq ? X - 44 : X + W - 10;
+    // sem espaço dos lados (peça ocupa a largura toda): a altura vai por cima da linha, não sobre a peça
+    var tx = dir ? xa + 18 : esq ? xa - 18 : xa + 12, ty = dir || esq ? Y + H / 2 + 12 : Y - 26, ancora = dir ? 'start' : 'end';
+    return '<svg class="gal-cotas" viewBox="0 0 896 1120" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Medidas: ' + d.l + ' cm de largura, ' + d.p + ' cm de profundidade e ' + d.a + ' cm de altura">' +
+      '<path d="M' + X + ' ' + yb + 'H' + (X + W) + 'M' + X + ' ' + (yb - 12) + 'v24M' + (X + W) + ' ' + (yb - 12) + 'v24"/>' +
+      '<text x="' + (X + W / 2) + '" y="' + (yb + 44) + '" text-anchor="middle">' + d.l + ' cm</text>' +
+      '<path d="M' + xa + ' ' + Y + 'V' + (Y + H) + 'M' + (xa - 12) + ' ' + Y + 'h24M' + (xa - 12) + ' ' + (Y + H) + 'h24"/>' +
+      '<text x="' + tx + '" y="' + ty + '" text-anchor="' + ancora + '">' + d.a + ' cm</text></svg>';
+  }
   $('[data-pontos]').innerHTML = fotos.map(function (f, i) { return '<span' + (i ? '' : ' class="on"') + '></span>'; }).join('');
   gal.setAttribute('data-ativa', '0');
 
@@ -53,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var podeZoom = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1025px)');
   trilho.addEventListener('mousemove', function (e) {
     if (!podeZoom.matches) return;
-    var img = e.target.closest && e.target.closest('.gal-slide img'); if (!img) return;
+    var img = e.target.closest && e.target.closest('.gal-slide img'); if (!img || img.closest('.gal-medidas')) return;
     var r = img.getBoundingClientRect();
     img.style.transformOrigin = ((e.clientX - r.left) / r.width * 100).toFixed(1) + '% ' + ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%';
     img.classList.add('zoom');
@@ -72,18 +113,108 @@ document.addEventListener('DOMContentLoaded', function () {
   $('[data-pix]').textContent = CI.money(CI.pix(p.preco));
   $('[data-parcela]').textContent = 'ou 10x de ' + CI.money(CI.parcela(p.preco)) + ' sem juros no cartão';
 
-  // acabamento (variação "Cor" na Nuvemshop)
-  $('[data-cores]').innerHTML = p.cores.map(function (c, i) {
-    return '<button type="button" class="amostra" data-cor="' + esc(c.nome) + '" aria-pressed="' + (i === 0) + '" aria-label="' + esc(c.nome) + '" title="' + esc(c.nome) + '" style="--c:' + c.hex + '"></button>';
-  }).join('');
-  $('[data-cor-nome]').textContent = st.cor;
-  $('[data-cores]').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-cor]'); if (!b) return;
-    st.cor = b.getAttribute('data-cor');
-    $$('[data-cor]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+  /* ---------- tecido e cor ----------
+     Estofados: fichas de tecido (quando há mais de um) e um carrossel de miniaturas com a foto da peça em cada cor.
+     Na loja real: variações "Tecido" e "Cor" com foto própria (nativo); miniaturas no lugar das bolinhas (CSS e JS no tema).
+     Demais peças: as bolinhas de acabamento da v1. */
+  var trilhoCor = $('[data-cor-trilho]');
+  function tecidoDe(tipo) { return p.tecidos.filter(function (t) { return t.tipo === tipo; })[0]; }
+  function setasCor() {
+    var sobra = trilhoCor.scrollWidth - trilhoCor.clientWidth;
+    $$('[data-cor-seta]').forEach(function (b) {
+      b.hidden = sobra < 3;
+      b.disabled = +b.getAttribute('data-cor-seta') < 0 ? trilhoCor.scrollLeft < 2 : trilhoCor.scrollLeft > sobra - 2;
+    });
+  }
+  function montaCores() {
+    var t = tecidoDe(st.c.tipo);
+    $('[data-tecido-nome]').textContent = t.tipo;
+    $$('[data-tecido]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tecido') === t.tipo)); });
+    trilhoCor.innerHTML = t.cores.map(function (c) {
+      var nome = esc(c.nome) + (c.esgotado ? ', esgotado' : '');
+      return '<li><button type="button" class="cor-mini' + (c.esgotado ? ' esgotada' : '') + '" data-cor-slug="' + c.slug + '" aria-pressed="false" aria-label="' + nome + '" title="' + nome + '">' +
+        '<img src="' + CI.foto(c.foto, 'm') + '" alt="" width="72" height="90"></button></li>';
+    }).join('');
+    trilhoCor.scrollLeft = 0;
+    setasCor();
+  }
+  // rola o carrossel só o bastante para a miniatura escolhida ficar à vista (sem mexer na rolagem da página)
+  function mostraMini(b, suave) {
+    var li = b.parentElement, x = li.offsetLeft, fim = x + li.offsetWidth;
+    if (x < trilhoCor.scrollLeft || fim > trilhoCor.scrollLeft + trilhoCor.clientWidth) trilhoCor.scrollTo({ left: Math.max(0, x - 4), behavior: suave && !reduz ? 'smooth' : 'auto' });
+  }
+  function selecionaCor(c, pessoa) {
+    var mudouTecido = c.tipo !== st.c.tipo || !trilhoCor.children.length;
+    st.c = c; st.cor = c.nome;
+    if (mudouTecido) { montaCores(); $('[data-sobre-tecido]').innerHTML = sobreTecido(c.tipo); }
+    $$('[data-cor-slug]').forEach(function (b) {
+      var on = b.getAttribute('data-cor-slug') === c.slug;
+      b.setAttribute('aria-pressed', String(on));
+      if (on) mostraMini(b, pessoa);
+    });
+    $('[data-cor-nome]').textContent = c.nome;
+    atualizaGaleria(); atualizaEsgotado(); atualizaWhats(); atualizaKit(false);
+    var bf = $('[data-barra-foto]'); bf.src = CI.foto(c.foto, 'm'); bf.hidden = false;
+    // um endereço por cor (file:// pode recusar; a troca segue funcionando)
+    if (pessoa) { try { history.replaceState(null, '', 'produto.html?id=' + encodeURIComponent(p.id) + '&cor=' + c.slug); } catch (e) { /* segue */ } }
+  }
+  function atualizaEsgotado() {
+    var esg = !!st.c.esgotado;
+    var txt = 'Olá! Quero ser avisado quando ' + p.nome + ' em ' + st.c.nome + ' voltar ao estoque.';
+    $('.compra-acoes').hidden = esg; $('[data-comprar-agora]').hidden = esg;
+    $('[data-esgotado-aviso]').hidden = !esg;
+    $$('[data-avise], [data-avise-barra]').forEach(function (a) { a.hidden = !esg; a.href = CI.whatsapp + '?text=' + encodeURIComponent(txt); });
+    $('[data-barra-compra] [data-comprar]').hidden = esg;
+  }
+
+  if (estofado) {
+    var blocoCor = $('[data-bloco-cor]');
+    blocoCor.setAttribute('data-ipanema', 'Variação Cor com foto própria (nativo) · miniaturas no lugar das bolinhas (CSS/JS no tema)');
+    blocoCor.setAttribute('data-tipo', 'app');
+    $('[data-cor-rot]').textContent = 'Cor';
+    $('[data-cores]').hidden = true;
+    $('[data-cor-carrossel]').hidden = false;
+    $('[data-bloco-tecido]').hidden = false;
+    var fichas = $('[data-tecidos]');
+    if (p.tecidos.length > 1) {
+      fichas.innerHTML = p.tecidos.map(function (t) { return '<button type="button" class="chip" data-tecido="' + esc(t.tipo) + '" aria-pressed="false">' + esc(t.tipo) + '</button>'; }).join('');
+      fichas.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-tecido]'); if (!b) return;
+        var t = tecidoDe(b.getAttribute('data-tecido')); if (t.tipo === st.c.tipo) return;
+        selecionaCor(t.cores.filter(function (x) { return !x.esgotado; })[0] || t.cores[0], true);
+      });
+    } else fichas.hidden = true;
+    trilhoCor.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cor-slug]'); if (b) selecionaCor(CI.corPorSlug(p, b.getAttribute('data-cor-slug')), true);
+    });
+    // setas do teclado andam entre as cores
+    trilhoCor.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var bs = $$('[data-cor-slug]', trilhoCor), i = bs.indexOf(document.activeElement); if (i < 0) return;
+      e.preventDefault();
+      var n = bs[Math.max(0, Math.min(bs.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)))];
+      n.focus(); mostraMini(n, false);
+    });
+    $$('[data-cor-seta]').forEach(function (b) {
+      b.innerHTML = +b.getAttribute('data-cor-seta') < 0 ? I.setaEsq : I.seta;
+      b.addEventListener('click', function () { trilhoCor.scrollBy({ left: (+b.getAttribute('data-cor-seta')) * trilhoCor.clientWidth * .75, behavior: reduz ? 'auto' : 'smooth' }); });
+    });
+    trilhoCor.addEventListener('scroll', setasCor, { passive: true });
+    window.addEventListener('resize', setasCor);
+  } else {
+    // acabamento (variação "Cor" na Nuvemshop)
+    $('[data-cores]').innerHTML = p.cores.map(function (c, i) {
+      return '<button type="button" class="amostra" data-cor="' + esc(c.nome) + '" aria-pressed="' + (i === 0) + '" aria-label="' + esc(c.nome) + '" title="' + esc(c.nome) + '" style="--c:' + c.hex + '"></button>';
+    }).join('');
     $('[data-cor-nome]').textContent = st.cor;
-    atualizaWhats(); atualizaKit(false);
-  });
+    $('[data-cores]').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cor]'); if (!b) return;
+      st.cor = b.getAttribute('data-cor');
+      $$('[data-cor]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      $('[data-cor-nome]').textContent = st.cor;
+      atualizaWhats(); atualizaKit(false);
+    });
+  }
 
   // tamanho (variação "Tamanho")
   if (p.tamanhos) {
@@ -177,8 +308,8 @@ document.addEventListener('DOMContentLoaded', function () {
     '<div class="cj-corpo"><ul class="cj-itens">' + kit.map(function (x, i) {
       var este = i === 0, link = 'produto.html?id=' + x.id;
       return '<li class="cj-item" data-cj-item="' + x.id + '">' +
-        '<div class="cj-foto">' +
-          (este ? '' : '<a href="' + link + '" tabindex="-1" aria-hidden="true">') + '<img src="' + CI.img(x.imgs[0], 400, 400) + '" alt="" loading="lazy" width="400" height="400">' + (este ? '' : '</a>') +
+        '<div class="cj-foto' + (x.tecidos ? ' cj-estudio' : '') + '">' +
+          (este ? '' : '<a href="' + link + '" tabindex="-1" aria-hidden="true">') + '<img src="' + UI.fotoProd(x, este ? st.cor : null, 'm') + '" alt="" loading="lazy" width="400" height="400"' + (este ? ' data-cj-foto' : '') + '>' + (este ? '' : '</a>') +
           '<label class="cj-marca"><input class="cj-check" type="checkbox" checked data-cj="' + x.id + '" aria-label="Levar ' + esc(x.nome) + ' no conjunto"></label>' +
         '</div>' +
         '<div class="cj-info"><p class="cj-nome">' + (este ? '<b>Este item:</b> ' + esc(x.nome) : '<a href="' + link + '">' + esc(x.nome) + '</a>') + '</p>' +
@@ -203,6 +334,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var total = Math.round(marcados.reduce(function (s, x) { return s + preco(x); }, 0) * 100) / 100;
     var eco = Math.round((de - total) * 100) / 100;
     $('[data-cj-var]', cj).textContent = [st.cor, st.tam].filter(Boolean).join(', ');
+    $('[data-cj-foto]', cj).src = UI.fotoProd(p, st.cor, 'm');
     kit.forEach(function (x, i) {
       var dentro = marcados.indexOf(x) > -1;
       $('[data-cj-item="' + x.id + '"]', cj).classList.toggle('fora', !dentro);
@@ -242,7 +374,9 @@ document.addEventListener('DOMContentLoaded', function () {
   $('[data-descricao]').textContent = p.descricao;
 
   // fotos ambientadas em grade de 2 (na loja real, imagens inseridas na descrição do produto)
-  var amb2 = (p.ambientadas || []).concat(p.imgs.slice(1)).slice(0, 2);
+  // nos estofados as fotos ambientadas saem: mostram outro modelo, e o argumento é o mesmo móvel em outro tecido
+  var amb2 = estofado ? [] : (p.ambientadas || []).concat(p.imgs.slice(1)).slice(0, 2);
+  $('[data-ambientadas]').hidden = estofado;
   $('[data-ambientadas]').innerHTML = amb2.map(function (fid, i) {
     return '<figure><img src="' + CI.img(fid, 700, 875) + '" alt="' + esc(p.nome) + (i ? ', detalhe' : ' em um ambiente decorado') + '" loading="lazy" width="700" height="875"></figure>';
   }).join('');
@@ -264,8 +398,9 @@ document.addEventListener('DOMContentLoaded', function () {
       '<p>Se preferir, retire na loja em Vicente Pires. Avisamos pelo WhatsApp quando estiver pronto.</p>'],
     ['Trocas e garantia', '<p>Você tem 7 dias depois do recebimento para desistir da compra. Peças da nossa fábrica têm 1 ano de garantia contra defeitos de fabricação.</p>']
   ];
+  if (estofado) sanfonas.unshift(['Sobre o tecido', '<div data-sobre-tecido></div>', ' data-ipanema="Sobre o tecido (campo da descrição)" data-tipo="secao"']);
   $('[data-sanfonas]').innerHTML = sanfonas.map(function (s, i) {
-    return '<details class="sanfona"' + (i === 0 ? ' open' : '') + '><summary>' + s[0] + '<span class="sanfona-ic" aria-hidden="true"></span></summary><div class="sanfona-corpo">' + s[1] + '</div></details>';
+    return '<details class="sanfona"' + (i === 0 ? ' open' : '') + (s[2] || '') + '><summary>' + s[0] + '<span class="sanfona-ic" aria-hidden="true"></span></summary><div class="sanfona-corpo">' + s[1] + '</div></details>';
   }).join('');
 
   // desenho técnico: frente e lateral na mesma escala (ou vista de cima, para peças planas)
@@ -298,12 +433,22 @@ document.addEventListener('DOMContentLoaded', function () {
     return '<svg class="desenho" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Desenho com as medidas: ' + d.l + ' cm de largura, ' + d.p + ' cm de profundidade e ' + d.a + ' cm de altura">' + svg + '</svg>';
   }
 
+  // ficha do tecido escolhido (textos de referência, a confirmar com a loja) e pedido de amostras
+  function sobreTecido(tipo) {
+    var t = CI.TECIDOS[tipo];
+    var linha = function (rot, txt) { return '<div><dt>' + rot + '</dt><dd>' + esc(txt) + '</dd></div>'; };
+    return '<p class="kicker tecido-tipo">' + esc(tipo) + '</p>' +
+      '<dl class="tecido-ficha">' + linha('Composição', t.composicao) + linha('Toque', t.toque) + linha('Limpeza', t.limpeza) + linha('Pets e crianças', t.pets) + '</dl>' +
+      '<a class="btn btn-linha" target="_blank" rel="noopener" href="' + CI.whatsapp + '?text=' + encodeURIComponent('Olá! Quero receber amostras de ' + tipo.toLowerCase() + ' (' + p.nome + ').') + '">Peça amostras em casa</a>';
+  }
+
   /* ---------- inspiração: o ambiente da peça ---------- */
   var amb = CI.ambientes.filter(function (a) { return a.slug === p.ambientes[0]; })[0] || CI.ambientes[0];
   $('[data-inspira]').href = 'ambientes.html#' + amb.slug;
   var iimg = $('[data-inspira-img]'); iimg.src = CI.img(amb.img, 1000, 1250); iimg.alt = amb.nome + ' decorada pela Casa Interiores';
   $('[data-inspira-tit]').textContent = amb.nome;
   $('[data-inspira-desc]').textContent = amb.texto + ' Veja as peças que montam este ambiente.';
+  if (estofado) $('[data-inspira]').closest('section').hidden = true;
 
   /* ---------- complete o ambiente: mesmo ambiente, de preferência outra categoria ----------
      (sem repetir as peças que já aparecem no compre junto) */
@@ -333,5 +478,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.body.classList.toggle('com-barra', mostra);
   }
   window.addEventListener('scroll', function () { if (!pedido) { pedido = true; requestAnimationFrame(confereBarra); } }, { passive: true });
+
+  if (estofado) selecionaCor(st.c, false);
   confereBarra();
 });
