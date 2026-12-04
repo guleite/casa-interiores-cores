@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   $('[data-amb-atalhos]').innerHTML = CI.ambientes.map(function (a) { return '<a class="chip" href="#' + a.slug + '">' + esc(a.nome) + '</a>'; }).join('');
 
+  var FAIXAS_AMB = ['terracota', 'oliva', 'petroleo', 'rosa']; // faixa de 8 px embaixo da foto, na ordem da cartela
   $('[data-amb-blocos]').innerHTML = CI.ambientes.map(function (a, i) {
     var todos = CI.products.filter(function (p) { return p.ambientes.indexOf(a.slug) > -1; });
     var sel = [], vistas = {};
@@ -25,9 +26,9 @@ document.addEventListener('DOMContentLoaded', function () {
     return '<section class="sec amb-bloco' + (i % 2 ? ' amb-inv' : '') + '" id="' + a.slug + '" data-ipanema="Imagem com texto + Produtos em destaque" data-tipo="secao">' +
       '<div class="wrap">' +
         '<div class="amb-cab">' +
-          '<div class="amb-foto moldura"><img src="' + CI.img(a.img, 1000, 1250) + '" alt="' + esc(a.nome) + ' decorada pela Casa Interiores" loading="lazy" width="1000" height="1250"></div>' +
+          '<div class="amb-foto moldura" style="--amb-cor:var(--' + FAIXAS_AMB[i % FAIXAS_AMB.length] + ')"><img src="' + CI.img(a.img, 1000, 1250) + '" alt="' + esc(a.nome) + ' decorada pela Casa Interiores" loading="lazy" width="1000" height="1250"></div>' +
           '<div class="amb-intro">' +
-            '<h2 class="h-sec">' + esc(a.nome) + '</h2>' +
+            '<div><span class="kicker">Cenário ' + (i < 9 ? '0' : '') + (i + 1) + '</span><h2 class="h-sec">' + esc(a.nome) + '</h2></div>' +
             '<p class="lead">' + esc(a.texto) + '</p>' +
             '<p class="muted">' + esc(DETALHE[a.slug] || '') + '</p>' +
             '<div class="amb-compra" data-ipanema="Comprar o ambiente (app de kits)" data-tipo="app">' +
@@ -37,7 +38,7 @@ document.addEventListener('DOMContentLoaded', function () {
             '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="grade">' + sel.map(UI.productCard).join('') + '</div>' +
+        '<div class="grade">' + sel.map(function (p) { return UI.productCard(p); }).join('') + '</div>' +
       '</div></section>';
   }).join('');
 
