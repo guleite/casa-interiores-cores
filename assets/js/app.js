@@ -40,7 +40,7 @@
     if (!Array.isArray(v)) return [];
     var limpo = v.filter(function (it) { return it && typeof it === 'object' && CI.byId(it.id); })
       .map(function (it) {
-        var o = { id: it.id, cor: it.cor == null ? null : String(it.cor), tamanho: it.tamanho == null ? null : String(it.tamanho), qtd: Math.max(1, parseInt(it.qtd, 10) || 1) };
+        var o = { id: it.id, cor: CI.normalizaCor(CI.byId(it.id), it.cor == null ? null : String(it.cor)), tamanho: it.tamanho == null ? null : String(it.tamanho), qtd: Math.max(1, parseInt(it.qtd, 10) || 1) };
         // item do "compre junto": guarda com qual produto foi comprado e o desconto do conjunto
         var pct = parseInt(it.kitPct, 10);
         if (it.kitDe && CI.byId(it.kitDe) && pct > 0 && pct <= 50) { o.kitDe = String(it.kitDe); o.kitPct = pct; }
@@ -57,7 +57,8 @@
       o = o || {};
       if (!CI.byId(id)) return;
       var p = CI.byId(id);
-      var cor = o.cor || (p.cores && p.cores[0] ? p.cores[0].nome : null);
+      var cor = o.cor || (p.cores && p.cores[0] ? CI.corPadrao(p).nome : null);
+      if (!CI.podeComprar(p, cor)) { toast('Essa cor está esgotada. Escolha outra.'); return false; }
       var tam = o.tamanho || (p.tamanhos ? p.tamanhos[0] : null);
       var qtd = Math.max(1, parseInt(o.qtd, 10) || 1);
       var kitDe = o.kitDe && CI.byId(o.kitDe) && o.kitPct > 0 ? o.kitDe : null;
@@ -88,23 +89,45 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) listeners.forEach(function (f) { f(); }); });
 
   /* ---------- card de produto ---------- */
+  /* foto da peça numa cor: a de estúdio (estofados) ou a do Unsplash. tam 'm' = card e miniatura, 'g' = grande */
+  function fotoProd(p, nome, tam) {
+    return CI.fotoDaCor(p, nome || CI.corPadrao(p).nome, tam) || CI.img(p.imgs[0], tam === 'g' ? 1100 : 640, tam === 'g' ? 1375 : 800);
+  }
+  function urlProd(p, cor) { return 'produto.html?id=' + encodeURIComponent(p.id) + (cor && cor.slug ? '&cor=' + cor.slug : ''); }
+
+  /* bolinhas de cor do card: até 5 e depois +n. Nos estofados cada uma é um link para a cor e troca a foto do card. */
+  function coresCard(p, atual) {
+    if (!p.cores || p.cores.length < 2) return '';
+    var max = 5, mais = p.cores.length - max;
+    return '<ul class="card-cores" aria-label="' + p.cores.length + ' cores" data-ipanema="Cores no card do produto (app ou código do tema)" data-tipo="app">' + p.cores.slice(0, max).map(function (c) {
+      var cls = 'card-cor' + (c.esgotado ? ' esgotada' : '') + (c === atual ? ' on' : '');
+      var nome = esc(c.nome) + (c.esgotado ? ', esgotado' : '');
+      return '<li>' + (c.foto
+        ? '<a class="' + cls + '" href="' + urlProd(p, c) + '" data-card-cor="' + CI.foto(c.foto, 'm') + '" data-cor-nome="' + esc(c.nome) + '" style="--c:' + c.hex + '" aria-label="' + nome + '" title="' + nome + '"></a>'
+        : '<span class="' + cls + '" style="--c:' + c.hex + '" role="img" aria-label="' + nome + '" title="' + nome + '"></span>') + '</li>';
+    }).join('') + (mais > 0 ? '<li class="card-cores-mais"><a href="' + urlProd(p, atual) + '" aria-label="Mais ' + mais + ' cores">+' + mais + '</a></li>' : '') + '</ul>';
+  }
+
   function productCard(p, opts) {
     opts = opts || {};
+    var cor = (opts.cor && CI.corPorSlug(p, opts.cor)) || CI.corPadrao(p);
+    var estudio = !!(cor && cor.foto);
     var off = p.precoAntigo ? Math.round((1 - p.preco / p.precoAntigo) * 100) : 0;
     var selo = off ? '<span class="selo selo-oferta">−' + off + '%</span>' : (p.selo ? '<span class="selo">' + esc(p.selo) + '</span>' : '');
-    var url = 'produto.html?id=' + encodeURIComponent(p.id);
-    return '<article class="card">' +
+    var url = urlProd(p, estudio ? cor : null);
+    return '<article class="card' + (estudio ? ' card-estudio' : '') + '">' +
       '<div class="card-top"><a class="card-media" href="' + url + '" tabindex="-1" aria-hidden="true">' +
-        '<img class="card-img" src="' + CI.img(p.imgs[0], 640, 800) + '" alt="' + esc(p.nome) + '" loading="lazy" width="640" height="800">' +
-        (p.imgs[1] ? '<img class="card-img card-img-2" src="' + CI.img(p.imgs[1], 640, 800) + '" alt="" loading="lazy" width="640" height="800">' : '') +
+        '<img class="card-img" src="' + fotoProd(p, cor && cor.nome, 'm') + '" alt="' + esc(p.nome) + '" loading="lazy" width="640" height="800">' +
+        (p.imgs[1] && !estudio ? '<img class="card-img card-img-2" src="' + CI.img(p.imgs[1], 640, 800) + '" alt="" loading="lazy" width="640" height="800">' : '') +
         selo +
       '</a>' +
-      '<button class="card-add" type="button" data-add="' + esc(p.id) + '" aria-label="Adicionar ' + esc(p.nome) + ' ao carrinho">' + I.mais + '<span>Adicionar</span></button></div>' +
+      '<button class="card-add" type="button" data-add="' + esc(p.id) + '"' + (estudio ? ' data-cor="' + esc(cor.nome) + '"' : '') + ' aria-label="Adicionar ' + esc(p.nome) + ' ao carrinho">' + I.mais + '<span>Adicionar</span></button></div>' +
       '<div class="card-info">' +
         '<h3 class="card-nome"><a href="' + url + '">' + esc(p.nome) + '</a></h3>' +
         '<p class="card-mat">' + esc(p.material) + '</p>' +
         '<p class="card-preco">' + (p.precoAntigo ? '<s>' + CI.money(p.precoAntigo) + '</s> ' : '') + '<strong>' + CI.money(p.preco) + '</strong></p>' +
         '<p class="card-cond">' + CI.money(CI.pix(p.preco)) + ' no Pix · ou 10x de ' + CI.money(CI.parcela(p.preco)) + '</p>' +
+        coresCard(p, cor) +
       '</div>' +
     '</article>';
   }
@@ -300,14 +323,15 @@
   }
   function linhaItem(it, i, grande) {
     var p = CI.byId(it.id), lista = Cart.items(), ativo = Cart.kitAtivo(it, lista), unit = Cart.precoUnit(it, lista);
-    var opts = [it.cor, it.tamanho].filter(Boolean).join(' · ');
+    var cor = it.cor ? CI.corPorNome(p, it.cor) : null, link = urlProd(p, cor);
+    var opts = [it.cor ? 'Cor: ' + it.cor : '', it.tamanho].filter(Boolean).join(' · ');
     var kit = it.kitDe ? CI.byId(it.kitDe) : null;
     var kitTxt = !kit ? '' : ativo
       ? '<p class="item-kit">Compre junto: ' + it.kitPct + '% de desconto</p>'
       : '<p class="item-kit item-kit-off">Desconto de ' + it.kitPct + '% ao levar junto com ' + esc(kit.nome) + '</p>';
     return '<li class="item' + (grande ? ' item-g' : '') + '">' +
-      '<a href="produto.html?id=' + p.id + '" class="item-img"><img src="' + CI.img(p.imgs[0], 240, 300) + '" alt="' + esc(p.nome) + '" width="120" height="150"></a>' +
-      '<div class="item-info"><a href="produto.html?id=' + p.id + '" class="item-nome">' + esc(p.nome) + '</a>' +
+      '<a href="' + link + '" class="item-img' + (cor && cor.foto ? ' item-estudio' : '') + '"><img src="' + fotoProd(p, it.cor, 'm') + '" alt="' + esc(p.nome) + '" width="120" height="150"></a>' +
+      '<div class="item-info"><a href="' + link + '" class="item-nome">' + esc(p.nome) + '</a>' +
         (opts ? '<p class="item-opts">' + esc(opts) + '</p>' : '') + kitTxt +
         '<div class="item-linha"><div class="qtd" role="group" aria-label="Quantidade">' +
           '<button type="button" data-qtd="-1" data-i="' + i + '" aria-label="Diminuir">' + I.menos + '</button>' +
@@ -396,7 +420,7 @@
       if (t.closest('[data-close]') || t.closest('[data-veu]')) { e.preventDefault(); close(); return; }
       var add = t.closest('[data-add]');
       // como na loja: adicionar abre o carrinho lateral (o foco volta ao botão ao fechar)
-      if (add) { e.preventDefault(); Cart.add(add.getAttribute('data-add')); open('carrinho'); return; }
+      if (add) { e.preventDefault(); if (Cart.add(add.getAttribute('data-add'), { cor: add.getAttribute('data-cor') || undefined }) !== false) open('carrinho'); return; }
       var q = t.closest('[data-qtd]');
       if (q) { var i = +q.getAttribute('data-i'); var it = Cart.items()[i]; if (it) Cart.setQty(i, it.qtd + (+q.getAttribute('data-qtd'))); return; }
       var rm = t.closest('[data-rm]'); if (rm) { Cart.remove(+rm.getAttribute('data-rm')); return; }
@@ -427,6 +451,18 @@
       if (!(e.target.closest && e.target.closest('.has-sub'))) $$('.has-sub.aberto').forEach(function (x) { x.classList.remove('aberto'); });
     });
 
+    // card: passar o mouse ou focar uma bolinha de cor troca a foto, os links e a cor do botão Adicionar
+    function trocaCorCard(e) {
+      var a = e.target && e.target.closest ? e.target.closest('[data-card-cor]') : null; if (!a) return;
+      var card = a.closest('.card'); if (!card) return;
+      card.querySelector('.card-img').src = a.getAttribute('data-card-cor');
+      $$('.card-media, .card-nome a', card).forEach(function (l) { l.href = a.getAttribute('href'); });
+      var add = card.querySelector('[data-add]'); if (add) add.setAttribute('data-cor', a.getAttribute('data-cor-nome'));
+      $$('.card-cor', card).forEach(function (d) { d.classList.toggle('on', d === a); });
+    }
+    document.addEventListener('mouseover', trocaCorCard);
+    document.addEventListener('focusin', trocaCorCard);
+
     // header com sombra ao rolar
     var topo = $('.topo');
     var onScroll = function () { topo.classList.toggle('rolado', window.scrollY > 8); };
@@ -440,7 +476,7 @@
       var norm = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
       var hits = CI.products.filter(function (p) { return norm(p.nome + ' ' + p.material + ' ' + CI.catName(p.categoria)).indexOf(norm(v)) > -1; }).slice(0, 6);
       res.innerHTML = hits.length
-        ? '<p class="muted small">Produtos</p><ul class="busca-lista">' + hits.map(function (p) { return '<li><a href="produto.html?id=' + p.id + '"><img src="' + CI.img(p.imgs[0], 120, 150) + '" alt="" width="60" height="75"><span>' + esc(p.nome) + '<small>' + CI.money(p.preco) + '</small></span></a></li>'; }).join('') + '</ul>'
+        ? '<p class="muted small">Produtos</p><ul class="busca-lista">' + hits.map(function (p) { return '<li><a href="produto.html?id=' + p.id + '"><img src="' + fotoProd(p, null, 'm') + '" alt="" width="60" height="75"><span>' + esc(p.nome) + '<small>' + CI.money(p.preco) + '</small></span></a></li>'; }).join('') + '</ul>'
         : '<p class="muted">Nenhum produto encontrado para “' + esc(q.value) + '”. Tente “sofá”, “mesa” ou “linho”.</p>';
     });
 
@@ -455,7 +491,7 @@
     setTimeout(function () { try { if (sessionStorage.getItem('cc-ip')) toggleIpanema(true); } catch (e) {} }, 0);
   }
 
-  window.UI = { productCard: productCard, openCart: function () { open('carrinho'); }, open: open, close: close, toast: toast, icons: I, esc: esc, linhaItem: linhaItem, freteBar: freteBar, toggleIpanema: toggleIpanema, $: $, $$: $$ };
+  window.UI = { productCard: productCard, fotoProd: fotoProd, urlProd: urlProd, openCart: function () { open('carrinho'); }, open: open, close: close, toast: toast, icons: I, esc: esc, linhaItem: linhaItem, freteBar: freteBar, toggleIpanema: toggleIpanema, $: $, $$: $$ };
   window.Cart = Cart;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
