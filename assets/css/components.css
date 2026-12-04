@@ -188,9 +188,9 @@ a.card-cor::before { content: ''; position: absolute; inset: -12px; }
 .item-nome { font-weight: 500; }
 .item-nome:hover { color: var(--salvia-escura); }
 .item-opts { font-size: var(--t-sm); color: var(--texto-suave); }
-.item-linha { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .75rem; }
+.item-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .75rem; margin-top: .75rem; }
 .item-preco { font-weight: 500; }
-.item-precos { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0 .45rem; }
+.item-precos { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0 .45rem; margin-left: auto; }
 .item-precos s { font-size: var(--t-xs); color: var(--texto-suave); }
 .item-kit { margin-top: .3rem; font-size: var(--t-xs); font-weight: 500; color: var(--salvia-escura); }
 .item-kit-off { font-weight: 400; color: var(--texto-suave); }

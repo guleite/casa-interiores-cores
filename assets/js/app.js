@@ -105,7 +105,7 @@
       return '<li>' + (c.foto
         ? '<a class="' + cls + '" href="' + urlProd(p, c) + '" data-card-cor="' + CI.foto(c.foto, 'm') + '" data-cor-nome="' + esc(c.nome) + '" style="--c:' + c.hex + '" aria-label="' + nome + '" title="' + nome + '"></a>'
         : '<span class="' + cls + '" style="--c:' + c.hex + '" role="img" aria-label="' + nome + '" title="' + nome + '"></span>') + '</li>';
-    }).join('') + (mais > 0 ? '<li class="card-cores-mais"><a href="' + urlProd(p, atual) + '" aria-label="Mais ' + mais + ' cores">+' + mais + '</a></li>' : '') + '</ul>';
+    }).join('') + (mais > 0 ? '<li class="card-cores-mais"><a href="' + urlProd(p, atual) + '" aria-label="Mais ' + mais + (mais === 1 ? ' cor' : ' cores') + '">+' + mais + '</a></li>' : '') + '</ul>';
   }
 
   function productCard(p, opts) {
