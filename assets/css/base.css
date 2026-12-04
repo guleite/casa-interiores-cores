@@ -87,10 +87,11 @@ h1, h2, h3, h4 { font-weight: 400; line-height: 1.1; letter-spacing: -0.015em; }
 .kicker + .h-sec, .kicker + h2, .kicker + h3 { margin-top: .6rem; }
 
 /* faixas coloridas da cartela: fundo chapado e a cor de texto que passa no contraste AA */
-.faixa { background: var(--faixa-bg); color: var(--faixa-tx); --faixa-suave: color-mix(in srgb, var(--faixa-tx) 78%, transparent); }
+/* texto secundário a 88%: passa AA em todas as faixas; na terracota fica cheio (88% dá 4,1:1) */
+.faixa { background: var(--faixa-bg); color: var(--faixa-tx); --faixa-suave: color-mix(in srgb, var(--faixa-tx) 88%, transparent); }
 .faixa .muted, .faixa .lead { color: var(--faixa-suave); }
 .faixa :focus-visible { outline-color: currentColor; }
-.faixa--terracota { --faixa-bg: var(--terracota); --faixa-tx: var(--branco); }
+.faixa--terracota { --faixa-bg: var(--terracota); --faixa-tx: var(--branco); --faixa-suave: var(--branco); }
 .faixa--mostarda { --faixa-bg: var(--mostarda); --faixa-tx: var(--carvao); }
 .faixa--oliva { --faixa-bg: var(--oliva); --faixa-tx: var(--branco); }
 .faixa--petroleo { --faixa-bg: var(--petroleo); --faixa-tx: var(--branco); }

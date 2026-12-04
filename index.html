@@ -19,31 +19,28 @@
   <div data-site-header></div>
 
   <main id="conteudo">
-    <!-- 1. Banner rotativo (Slideshow): lançamento, oferta, coleção, fábrica e serviço -->
     <h1 class="sr-only">Casa Interiores e Design: móveis e decoração em Brasília</h1>
-    <section class="vitrine" aria-roledescription="carrossel" aria-label="Destaques da loja" data-auto="off"
-      data-ipanema="Banner rotativo (Slideshow): imagem de computador e de celular em cada slide, com blocos de Título, Texto e Botão" data-tipo="secao">
-      <div class="wrap">
-        <div class="vit-palco" data-vit-palco>
-          <div class="vit-slides" data-vit-slides aria-live="off"></div>
+
+    <!-- 1. Banner rotativo (Slideshow): o Sofá Jatobá nas cores da cartela; o painel muda de cor com o slide -->
+    <section class="cartela faixa faixa--mostarda" data-cartela data-auto="off" aria-roledescription="carrossel" aria-label="Sofá Jatobá em cinco cores de veludo"
+      data-ipanema="Banner rotativo (Slideshow): imagem de computador e de celular por slide, com Título, Texto e Botão" data-tipo="secao">
+      <div class="cart-in">
+        <div class="cart-textos" data-cart-textos aria-live="off"></div>
+        <div class="cart-foto" data-cart-foto aria-hidden="true"></div>
+        <div class="cart-nav" data-ipanema="Amostras de tecido como navegação (CSS e JS no tema)" data-tipo="app">
+          <div class="cart-amostras" role="tablist" aria-label="Escolha a cor do veludo" data-cart-amostras></div>
+          <button class="ic-btn cart-pausa" type="button" data-cart-pausa aria-label="Pausar a troca automática das cores"></button>
         </div>
-        <div class="vit-nav" data-ipanema="Abas com o nome de cada slide (CSS e JS no tema)" data-tipo="app">
-          <button class="ic-btn vit-pausa" type="button" data-vit-pausa aria-label="Pausar a troca automática dos destaques"></button>
-          <div class="vit-abas" role="tablist" aria-label="Escolha um destaque" data-vit-abas></div>
-          <div class="vit-setas">
-            <button class="ic-btn vit-seta" type="button" data-vit-seta="-1" aria-label="Destaque anterior"></button>
-            <button class="ic-btn vit-seta" type="button" data-vit-seta="1" aria-label="Próximo destaque"></button>
-          </div>
-        </div>
+        <a class="btn btn-cor cart-cta" data-cart-cta href="produto.html?id=sofa-jatoba">Ver nesta cor</a>
       </div>
     </section>
 
     <!-- 2. Ícone com texto -->
     <section class="beneficios" data-ipanema="Ícone com texto" data-tipo="secao">
-      <div class="wrap ben-grid" data-beneficios></div>
+      <ul class="wrap ben-lista" data-beneficios></ul>
     </section>
 
-    <!-- 3. Banners em carrossel: categorias -->
+    <!-- 3. Banners em carrossel: categorias, com uma faixa de cor embaixo de cada uma -->
     <section class="sec cats" data-ipanema="Banners (carrossel)" data-tipo="secao">
       <div class="wrap">
         <div class="sec-cab">
@@ -57,18 +54,7 @@
       <div class="trilho" data-trilho></div>
     </section>
 
-    <!-- 4. Editorial de texto -->
-    <section class="sec manifesto" data-ipanema="Editorial de texto" data-tipo="secao">
-      <div class="wrap man-in">
-        <div class="man-traco" aria-hidden="true"></div>
-        <div>
-          <p class="man-txt">A Casa Interiores nasceu em Vicente Pires para ajudar você a montar ambientes com a sua cara. Escolhemos cada peça pensando em como ela vai viver na sua casa: o sofá que reúne a família, a luz certa para ler, a mesa que recebe os amigos.</p>
-          <a class="link" href="sobre.html">Conheça a nossa história</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Produtos em destaque: lançamentos -->
+    <!-- 4. Produtos em destaque: lançamentos -->
     <section class="sec sec-topo0" data-ipanema="Produtos em destaque (novidades)" data-tipo="secao">
       <div class="wrap">
         <div class="sec-cab">
@@ -79,35 +65,64 @@
       </div>
     </section>
 
-    <!-- 6. Coleção em destaque -->
-    <section class="cerrado on-dark" id="cerrado" data-ipanema="Imagem com texto + CSS da seção" data-tipo="secao">
-      <div class="wrap">
-        <p class="cer-sobre">Coleção</p>
-        <h2 class="cer-tit" aria-label="Coleção Cerrado">Cerrado</h2>
-        <div class="cer-in">
-          <figure class="cer-img"><img data-src-id="cerrado" data-w="1400" data-h="1000" alt="Sofá curvo em tom café num ambiente escuro" loading="lazy"></figure>
-          <div class="cer-txt">
-            <p>Tons de terra, oliva e madeira escura, inspirados na paisagem que cerca Brasília. Peças de linhas baixas, couro natural e veludo encorpado, para salas que pedem aconchego.</p>
-            <a class="btn btn-claro" href="categoria.html?colecao=cerrado">Ver a coleção</a>
-            <ul class="cer-prods" data-cerrado data-ipanema="Produtos em destaque" data-tipo="secao"></ul>
+    <!-- 5. Imagem com texto: tecidos da fábrica (abas de tecido e amostras que trocam a foto) -->
+    <section class="sec tecidos faixa faixa--petroleo" id="fabrica" data-ipanema="Imagem com texto + troca de amostra (JS no tema)" data-tipo="secao">
+      <div class="wrap tec-in">
+        <div class="tec-escolha">
+          <span class="kicker">Tecidos da fábrica</span>
+          <h2 class="h-sec">Seu sofá no tecido e na cor que você escolher</h2>
+          <div class="tec-abas" role="tablist" aria-label="Tecidos" data-tec-abas></div>
+          <div class="tec-painel" id="tec-painel" role="tabpanel" data-tec-painel>
+            <div class="tec-amostras" role="group" data-tec-amostras></div>
+            <p class="tec-cor" aria-live="polite" data-tec-nome></p>
+            <p class="tec-toque" data-tec-toque></p>
+          </div>
+        </div>
+        <figure class="tec-foto">
+          <div class="tec-foto-in"><img data-tec-foto src="" alt="" width="896" height="1120" loading="lazy"></div>
+          <figcaption><a class="link" data-tec-link href="produto.html?id=sofa-jatoba">Ver o Sofá Jatobá nesta cor</a></figcaption>
+        </figure>
+        <div class="tec-fab">
+          <ol class="passos">
+            <li><span>1</span><div><h3>Escolha o modelo</h3><p>Na loja ou pelo site, a partir dos nossos desenhos.</p></div></li>
+            <li><span>2</span><div><h3>Defina medidas e tecido</h3><p>Levamos as amostras e conferimos o espaço com você.</p></div></li>
+            <li><span>3</span><div><h3>Produzimos e entregamos</h3><p>Em média 30 dias, com entrega e montagem no DF.</p></div></li>
+          </ol>
+          <div class="hero-ctas">
+            <a class="btn btn-cor" href="https://wa.me/5561981957946?text=Ol%C3%A1!%20Quero%20um%20or%C3%A7amento%20de%20sof%C3%A1%20sob%20medida." target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a>
+            <a class="btn btn-linha" href="https://wa.me/5561981957946?text=Ol%C3%A1!%20Quero%20receber%20amostras%20de%20tecido%20em%20casa." target="_blank" rel="noopener">Peça amostras em casa</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 7. Banners em grade: ambientes -->
+    <!-- 6. Banners em grade: cenários completos -->
     <section class="sec" data-ipanema="Banners (grade)" data-tipo="secao">
       <div class="wrap">
         <div class="sec-cab">
-          <h2 class="h-sec">Inspire-se por ambiente</h2>
+          <h2 class="h-sec">Cenários completos</h2>
           <p>Combinações montadas com peças da loja. Leve o ambiente inteiro ou só o que estava faltando.</p>
         </div>
-        <div class="amb-grid" data-amb></div>
+        <div class="cen-grid" data-cenarios></div>
+      </div>
+    </section>
+
+    <!-- 7. Imagem com texto: coleção Cerrado, banner dividido -->
+    <section class="cerrado" id="cerrado" data-ipanema="Imagem com texto" data-tipo="secao">
+      <figure class="cer-img"><img data-src-id="cerrado" data-w="1400" data-h="1000" alt="Sofá curvo em tom café num ambiente escuro" loading="lazy" width="1400" height="1000"></figure>
+      <div class="cer-txt faixa faixa--terracota">
+        <div class="cer-txt-in">
+          <span class="kicker">Coleção</span>
+          <h2 class="cer-tit">Cerrado</h2>
+          <p class="cer-desc">Tons de terra, oliva e madeira escura, inspirados na paisagem que cerca Brasília. Peças de linhas baixas, couro natural e veludo encorpado, para salas que pedem aconchego.</p>
+          <a class="btn btn-cor" href="categoria.html?colecao=cerrado">Ver a coleção</a>
+          <ul class="cer-prods" data-cerrado data-ipanema="Produtos em destaque" data-tipo="secao"></ul>
+        </div>
       </div>
     </section>
 
     <!-- 8. Produtos em destaque: mais vendidos -->
-    <section class="sec sec-topo0" data-ipanema="Produtos em destaque (mais vendidos)" data-tipo="secao">
+    <section class="sec" data-ipanema="Produtos em destaque (mais vendidos)" data-tipo="secao">
       <div class="wrap">
         <div class="sec-cab">
           <h2 class="h-sec">Os mais escolhidos</h2>
@@ -117,35 +132,18 @@
       </div>
     </section>
 
-    <!-- 9. Imagem com texto: fábrica -->
-    <section class="sec fabrica" id="fabrica" data-ipanema="Imagem com texto" data-tipo="secao">
-      <div class="wrap fab-in">
-        <figure class="fab-img"><img data-src-id="fabrica" data-w="1200" data-h="1400" alt="Estofador trabalhando em um sofá na fábrica" loading="lazy"></figure>
-        <div class="fab-txt">
-          <h2 class="h-sec">Sofás feitos na nossa fábrica, do seu jeito</h2>
-          <p class="lead">Estrutura em madeira tratada, espuma de alta densidade e o tecido que você escolher. Fazemos sob medida para o espaço da sua casa.</p>
-          <ol class="passos">
-            <li><span>1</span><div><h3>Escolha o modelo</h3><p>Na loja ou pelo site, a partir dos nossos desenhos.</p></div></li>
-            <li><span>2</span><div><h3>Defina medidas e tecido</h3><p>Levamos as amostras e conferimos o espaço com você.</p></div></li>
-            <li><span>3</span><div><h3>Produzimos e entregamos</h3><p>Em média 30 dias, com entrega e montagem no DF.</p></div></li>
-          </ol>
-          <a class="btn btn-salvia" href="https://wa.me/5561981957946?text=Ol%C3%A1!%20Quero%20um%20or%C3%A7amento%20de%20sof%C3%A1%20sob%20medida." target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a>
+    <!-- 9. Editorial de texto -->
+    <section class="sec sec-topo0 manifesto" data-ipanema="Editorial de texto" data-tipo="secao">
+      <div class="wrap man-in">
+        <div class="man-traco" aria-hidden="true"></div>
+        <div>
+          <p class="man-txt">A Casa Interiores nasceu em Vicente Pires para ajudar você a montar ambientes com a sua cara. Escolhemos cada peça pensando em como ela vai viver na sua casa: o sofá que reúne a família, a luz certa para ler, a mesa que recebe os amigos.</p>
+          <a class="link" href="sobre.html">Conheça a nossa história</a>
         </div>
       </div>
     </section>
 
-    <!-- 10. Banners em grade: materiais -->
-    <section class="sec materiais" data-ipanema="Banners (grade)" data-tipo="secao">
-      <div class="wrap">
-        <div class="sec-cab">
-          <h2 class="h-sec">Do que as peças são feitas</h2>
-          <p>Materiais naturais e honestos, escolhidos pelo jeito como envelhecem.</p>
-        </div>
-        <ul class="mat-grid" data-materiais></ul>
-      </div>
-    </section>
-
-    <!-- 11. Depoimentos -->
+    <!-- 10. Depoimentos -->
     <section class="sec depo" data-ipanema="Depoimentos (textos ilustrativos)" data-tipo="secao">
       <div class="wrap">
         <div class="sec-cab"><h2 class="h-sec">Quem já levou para casa</h2></div>
@@ -153,7 +151,7 @@
       </div>
     </section>
 
-    <!-- 12. Feed do Instagram -->
+    <!-- 11. Feed do Instagram -->
     <section class="sec insta" data-ipanema="Feed do Instagram" data-tipo="secao">
       <div class="wrap">
         <div class="sec-cab">
@@ -164,7 +162,7 @@
       </div>
     </section>
 
-    <!-- 13. Imagem com texto: loja física -->
+    <!-- 12. Imagem com texto: loja física -->
     <section class="sec sec-topo0" id="loja" data-ipanema="Imagem com texto" data-tipo="secao">
       <div class="wrap">
         <div class="loja">
@@ -185,8 +183,8 @@
       </div>
     </section>
 
-    <!-- 14. Newsletter -->
-    <section class="news" data-ipanema="Newsletter" data-tipo="secao">
+    <!-- 13. Newsletter -->
+    <section class="news faixa faixa--mostarda" data-ipanema="Newsletter" data-tipo="secao">
       <div class="wrap news-in">
         <div>
           <h2 class="news-tit">Receba os lançamentos antes de todo mundo</h2>
@@ -195,7 +193,7 @@
         <form class="news-form" data-news novalidate>
           <label class="sr-only" for="news-email">Seu e-mail</label>
           <input class="campo" id="news-email" type="email" placeholder="Seu e-mail" autocomplete="email" required>
-          <button class="btn btn-escuro" type="submit">Quero receber</button>
+          <button class="btn btn-cor" type="submit">Quero receber</button>
           <p class="msg-erro" data-news-erro hidden></p>
         </form>
       </div>

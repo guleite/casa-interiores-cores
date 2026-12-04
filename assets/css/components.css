@@ -6,6 +6,7 @@
 .anuncio a:hover { opacity: .8; }
 @media (max-width: 1180px) { .anuncio-3 { display: none; } }
 @media (max-width: 760px) { .anuncio-2 { display: none; } }
+@media (max-width: 480px) { .anuncio { font-size: .66rem; letter-spacing: .06em; } }
 
 /* ---------- cabeçalho ---------- */
 .topo { position: sticky; top: 0; z-index: 60; background: rgba(241, 238, 233, .94); backdrop-filter: saturate(1.2) blur(10px); -webkit-backdrop-filter: saturate(1.2) blur(10px); border-bottom: 1px solid transparent; transition: border-color .3s, box-shadow .3s; }
