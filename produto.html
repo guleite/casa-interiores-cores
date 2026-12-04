@@ -59,7 +59,7 @@
                 <ul class="cor-trilho" role="group" aria-label="Cor" data-cor-trilho></ul>
                 <button class="ic-btn cor-seta" type="button" data-cor-seta="1" aria-label="Mais cores" hidden></button>
               </div>
-              <p class="esgotado-aviso" data-esgotado-aviso hidden>Esta cor está esgotada no momento. Escolha outra ou peça para ser avisado quando voltar.</p>
+              <p class="esgotado-aviso" data-esgotado-aviso hidden data-ipanema="Aviso de variação sem estoque" data-tipo="nativo">Esta cor está esgotada no momento. Escolha outra ou peça para ser avisado quando voltar.</p>
             </div>
             <div class="opcao" data-bloco-tam hidden>
               <p class="opcao-rot" data-tam-rot>Tamanho: <strong data-tam-nome></strong></p>
@@ -75,7 +75,7 @@
               <button class="btn btn-escuro btn-comprar" type="button" data-comprar>Adicionar ao carrinho</button>
             </div>
             <button class="btn btn-salvia btn-bloco btn-agora" type="button" data-comprar-agora>Comprar agora</button>
-            <a class="btn btn-escuro btn-bloco" data-avise target="_blank" rel="noopener" hidden>Avise-me quando chegar</a>
+            <a class="btn btn-escuro btn-bloco" data-avise target="_blank" rel="noopener" hidden data-ipanema="Avise-me pelo WhatsApp na cor esgotada (CSS/JS no tema)" data-tipo="app">Avise-me quando chegar</a>
             <a class="btn btn-linha btn-bloco btn-whats-prod" data-whats-prod target="_blank" rel="noopener">Tirar dúvidas no WhatsApp</a>
 
             <form class="frete" data-frete novalidate>
@@ -153,7 +153,7 @@
       <img class="barra-compra-foto" data-barra-foto alt="" width="44" height="55" hidden>
       <div class="barra-compra-info"><span data-barra-nome></span><strong data-barra-preco></strong></div>
       <button class="btn btn-escuro" type="button" data-comprar tabindex="-1">Adicionar</button>
-      <a class="btn btn-escuro" data-avise-barra target="_blank" rel="noopener" hidden>Avise-me</a>
+      <a class="btn btn-escuro" data-avise-barra target="_blank" rel="noopener" tabindex="-1" hidden>Avise-me</a>
     </div>
   </main>
 

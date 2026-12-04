@@ -191,8 +191,11 @@ document.addEventListener('DOMContentLoaded', function () {
     $('[data-barra-mais]').style.width = (n ? Math.round(vis.length / n * 100) : 0) + '%';
     // guia de tecidos: só na lista geral e em sofás/poltronas (não na busca)
     guia.hidden = !!busca || !st.cats.every(function (c) { return c === 'sofas' || c === 'poltronas'; });
+    // "Ver peças em <tecido>" só aparece quando esse tecido tem peças na lista atual (sem beco sem saída)
+    $$('[data-guia-tecido]').forEach(function (b) { b.hidden = !comTecido(b.getAttribute('data-guia-tecido')); });
     cabecalho(); ativos(); marcarInputs(); syncUrl();
   }
+  function comTecido(v) { var m = st.mats; st.mats = [v]; var n = base.filter(passa).length; st.mats = m; return n; }
   function reinicia() { st.mostrar = POR_PAGINA; render(); }
 
   /* ---------- eventos ---------- */

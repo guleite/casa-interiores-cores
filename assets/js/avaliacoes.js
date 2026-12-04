@@ -97,7 +97,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var base = embaralha((TEXTOS[chave] || []).concat(TEXTOS.geral));
   var n = Math.min(base.length, 6 + Math.floor(rnd() * 6));
   var pessoas = embaralha(PESSOAS);
-  var fotos = (p.ambientadas || []).concat(p.imgs.slice(1));
+  // estofados: as fotos ambientadas mostram outro modelo, então as avaliações deles ficam sem foto
+  var fotos = p.tecidos ? [] : (p.ambientadas || []).concat(p.imgs.slice(1));
   var dias = [];
   for (var d = 0; d < n; d++) dias.push(4 + Math.floor(rnd() * 300));
   dias.sort(function (a, b) { return a - b; });
@@ -204,7 +205,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return '<li class="aval" tabindex="-1">' +
       '<div class="aval-topo">' + estrelas(a.nota) + '<time datetime="' + a.data.toISOString().slice(0, 10) + '">' + fmtData(a.data) + '</time></div>' +
       '<h3 class="aval-titulo">' + esc(a.tit) + '</h3><p class="aval-texto">' + esc(a.txt) + '</p>' +
-      '<p class="aval-variacao"><span>Acabamento: ' + esc(a.cor) + '</span>' + (a.tam ? '<span>Tamanho: ' + esc(a.tam) + '</span>' : '') + '</p>' +
+      '<p class="aval-variacao"><span>' + (p.tecidos ? 'Cor' : 'Acabamento') + ': ' + esc(a.cor) + '</span>' + (a.tam ? '<span>Tamanho: ' + esc(a.tam) + '</span>' : '') + '</p>' +
       (a.foto ? '<img class="aval-foto" src="' + CI.img(a.foto, 240, 300) + '" alt="Foto de ' + esc(a.nome) + ' com a peça em casa" loading="lazy" width="120" height="150">' : '') +
       '<div class="aval-rodape"><p class="aval-autor"><b>' + esc(a.nome) + '</b> ' + esc(a.local) + '</p>' +
       '<button class="aval-util" type="button" data-util="' + a.ordem + '" aria-pressed="' + !!a.marcada + '">Útil (' + a.util + ')</button></div></li>';

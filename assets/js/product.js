@@ -30,8 +30,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (estofado) gal.classList.add('galeria-estudio');
   trilho.innerHTML = fotos.map(function (f, i) {
     if (f.tipo === 'cor') return '<figure class="gal-slide gal-estudio"><img data-gal-cor alt="" width="896" height="1120" fetchpriority="high"></figure>';
-    if (f.tipo === 'perto') return '<figure class="gal-slide gal-perto" data-gal-perto role="img"><span class="gal-legenda kicker">Tecido de perto</span></figure>';
-    if (f.tipo === 'medidas') return '<figure class="gal-slide gal-estudio gal-medidas"><img data-gal-medidas alt="" width="896" height="1120" loading="lazy">' + cotas() + '<span class="gal-legenda kicker">Medidas · profundidade ' + p.dimensoes.p + ' cm</span></figure>';
+    if (f.tipo === 'perto') return '<figure class="gal-slide gal-perto" data-gal-perto role="img" data-ipanema="Recorte do tecido de perto (seção ou campo de descrição)" data-tipo="secao"><span class="gal-legenda kicker">Tecido de perto</span></figure>';
+    if (f.tipo === 'medidas') return '<figure class="gal-slide gal-estudio gal-medidas" data-ipanema="Foto com as medidas (imagem extra do produto)" data-tipo="nativo"><img data-gal-medidas alt="" width="896" height="1120" loading="lazy">' + cotas() + '<span class="gal-legenda kicker">Medidas · profundidade ' + p.dimensoes.p + ' cm</span></figure>';
     return '<figure class="gal-slide"><img src="' + CI.img(f.id, 1100, 1375) + '" alt="' + esc(f.alt) + '" width="1100" height="1375"' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + '></figure>';
   }).join('');
   $('[data-miniaturas]').innerHTML = fotos.map(function (f, i) {
@@ -123,7 +123,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var sobra = trilhoCor.scrollWidth - trilhoCor.clientWidth;
     $$('[data-cor-seta]').forEach(function (b) {
       b.hidden = sobra < 3;
-      b.disabled = +b.getAttribute('data-cor-seta') < 0 ? trilhoCor.scrollLeft < 2 : trilhoCor.scrollLeft > sobra - 2;
+      // aria-disabled (e não disabled) para o foco do teclado continuar na seta quando ela chega ao fim
+      b.setAttribute('aria-disabled', String(+b.getAttribute('data-cor-seta') < 0 ? trilhoCor.scrollLeft < 2 : trilhoCor.scrollLeft > sobra - 2));
     });
   }
   function montaCores() {
@@ -197,7 +198,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     $$('[data-cor-seta]').forEach(function (b) {
       b.innerHTML = +b.getAttribute('data-cor-seta') < 0 ? I.setaEsq : I.seta;
-      b.addEventListener('click', function () { trilhoCor.scrollBy({ left: (+b.getAttribute('data-cor-seta')) * trilhoCor.clientWidth * .75, behavior: reduz ? 'auto' : 'smooth' }); });
+      b.addEventListener('click', function () { if (b.getAttribute('aria-disabled') === 'true') return; trilhoCor.scrollBy({ left: (+b.getAttribute('data-cor-seta')) * trilhoCor.clientWidth * .75, behavior: reduz ? 'auto' : 'smooth' }); });
     });
     trilhoCor.addEventListener('scroll', setasCor, { passive: true });
     window.addEventListener('resize', setasCor);
@@ -327,13 +328,16 @@ document.addEventListener('DOMContentLoaded', function () {
     '</div></div>';
 
   function atualizaKit(anuncia) {
+    // cor esgotada: a peça principal sai do conjunto (desmarcada e travada) e volta marcada quando a cor tem estoque
+    var cbP = $('[data-cj="' + p.id + '"]', cj), esgP = !!(st.c && st.c.esgotado);
+    if (cbP.disabled !== esgP) { cbP.disabled = esgP; cbP.checked = !esgP; }
     var marcados = $$('[data-cj]', cj).filter(function (c) { return c.checked; }).map(function (c) { return CI.byId(c.getAttribute('data-cj')); });
     var comPrincipal = marcados.indexOf(p) > -1, n = marcados.length;
     var preco = function (x) { return x !== p && comPrincipal ? precoKit(x) : x.preco; };
     var de = marcados.reduce(function (s, x) { return s + x.preco; }, 0);
     var total = Math.round(marcados.reduce(function (s, x) { return s + preco(x); }, 0) * 100) / 100;
     var eco = Math.round((de - total) * 100) / 100;
-    $('[data-cj-var]', cj).textContent = [st.cor, st.tam].filter(Boolean).join(', ');
+    $('[data-cj-var]', cj).textContent = [st.cor, st.tam].filter(Boolean).join(', ') + (esgP ? ' · esgotado nesta cor' : '');
     $('[data-cj-foto]', cj).src = UI.fotoProd(p, st.cor, 'm');
     kit.forEach(function (x, i) {
       var dentro = marcados.indexOf(x) > -1;
@@ -362,10 +366,9 @@ document.addEventListener('DOMContentLoaded', function () {
   $('[data-cj-add]', cj).addEventListener('click', function () {
     var marcados = $$('[data-cj]', cj).filter(function (c) { return c.checked; }).map(function (c) { return c.getAttribute('data-cj'); });
     var comPrincipal = marcados.indexOf(p.id) > -1;
-    marcados.forEach(function (id) {
-      if (id === p.id) Cart.add(p.id, { cor: st.cor, tamanho: st.tam, qtd: 1 });
-      else Cart.add(id, comPrincipal ? { kitDe: p.id, kitPct: pctKit } : {});
-    });
+    // se a peça principal for recusada (cor esgotada), nada do conjunto entra no carrinho
+    if (comPrincipal && Cart.add(p.id, { cor: st.cor, tamanho: st.tam, qtd: 1 }) === false) return;
+    marcados.forEach(function (id) { if (id !== p.id) Cart.add(id, comPrincipal ? { kitDe: p.id, kitPct: pctKit } : {}); });
     UI.openCart();
   });
   atualizaKit(false);
@@ -469,12 +472,14 @@ document.addEventListener('DOMContentLoaded', function () {
   var mostrando = false, pedido = false;
   function confereBarra() {
     pedido = false;
-    var mostra = principal.getBoundingClientRect().bottom < 0;
+    // na cor esgotada o botão de compra some; a referência passa a ser o "Avise-me"
+    var ref = principal.offsetParent ? principal : $('.compra [data-avise]');
+    var mostra = ref.getBoundingClientRect().bottom < 0;
     if (mostra === mostrando) return;
     mostrando = mostra;
     barra.classList.toggle('visivel', mostra);
     barra.setAttribute('aria-hidden', !mostra);
-    barra.querySelector('button').tabIndex = mostra ? 0 : -1;
+    Array.prototype.forEach.call(barra.querySelectorAll('button, a'), function (el) { el.tabIndex = mostra ? 0 : -1; });
     document.body.classList.toggle('com-barra', mostra);
   }
   window.addEventListener('scroll', function () { if (!pedido) { pedido = true; requestAnimationFrame(confereBarra); } }, { passive: true });

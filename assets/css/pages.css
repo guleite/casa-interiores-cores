@@ -754,7 +754,7 @@
 .cor-mini.esgotada img { opacity: .45; }
 .cor-mini.esgotada::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1px), var(--texto-suave) calc(50% - 1px), var(--texto-suave) calc(50% + 1px), transparent calc(50% + 1px)); }
 .cor-seta { flex: none; width: 36px; height: 36px; border: 1px solid var(--linha); border-radius: 50%; background: var(--branco); }
-.cor-seta:disabled { opacity: .35; cursor: default; }
+.cor-seta:disabled, .cor-seta[aria-disabled="true"] { opacity: .35; cursor: default; }
 .esgotado-aviso { margin-top: .8rem; font-size: var(--t-sm); color: var(--bordo); }
 
 /* sobre o tecido */
