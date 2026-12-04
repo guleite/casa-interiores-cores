@@ -143,6 +143,10 @@ details[open] .dr-link svg { transform: rotate(180deg); }
 .card-add { position: absolute; right: 12px; bottom: 12px; z-index: 3; display: inline-flex; align-items: center; gap: .4rem; height: 42px; padding: 0 12px; border-radius: 999px; background: var(--branco); color: var(--carvao); font-size: var(--t-sm); font-weight: 500; box-shadow: 0 8px 20px -12px rgba(34, 32, 30, .6); transition: background-color .2s, color .2s, opacity .25s, transform .25s var(--ease); }
 .card-add span { display: none; }
 .card-add:hover { background: var(--carvao); color: var(--branco); }
+/* cor esgotada no card: sem "+", com a palavra à vista e fundo apagado */
+.card-add[aria-disabled="true"], .card-add[aria-disabled="true"]:hover { background: var(--areia); color: var(--carvao); box-shadow: none; cursor: default; }
+.card-add[aria-disabled="true"] .icon { display: none; }
+.card-add[aria-disabled="true"] span { display: inline; }
 @media (hover: hover) {
   .card-add { opacity: 0; transform: translateY(6px); }
   .card:hover .card-add, .card-add:focus-visible { opacity: 1; transform: none; }

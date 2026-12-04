@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var noCarrinho = Cart.items().map(function (it) { return it.id; });
     var lista = CI.products.filter(function (p) { return p.preco <= 1000 && noCarrinho.indexOf(p.id) < 0; }).slice(0, 4);
     $('[data-cp-sugestoes-sec]').hidden = !lista.length;
-    $('[data-cp-sugestoes]').innerHTML = lista.map(UI.productCard).join('');
+    $('[data-cp-sugestoes]').innerHTML = lista.map(function (p) { return UI.productCard(p); }).join('');
   }
 
   /* ---------- frete ---------- */

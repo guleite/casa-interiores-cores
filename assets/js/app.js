@@ -45,7 +45,13 @@
         var pct = parseInt(it.kitPct, 10);
         if (it.kitDe && CI.byId(it.kitDe) && pct > 0 && pct <= 50) { o.kitDe = String(it.kitDe); o.kitPct = pct; }
         return o;
-      });
+      })
+      // duas linhas antigas que viraram a mesma cor ficam numa só, somando as quantidades
+      .reduce(function (acc, o) {
+        var igual = acc.filter(function (x) { return x.id === o.id && x.cor === o.cor && x.tamanho === o.tamanho && (x.kitDe || null) === (o.kitDe || null); })[0];
+        if (igual) igual.qtd += o.qtd; else acc.push(o);
+        return acc;
+      }, []);
     var json = JSON.stringify(limpo);
     if (json !== raw) { try { localStorage.setItem(KEY, json); } catch (e) {} }
     return limpo;
@@ -57,7 +63,8 @@
       o = o || {};
       if (!CI.byId(id)) return;
       var p = CI.byId(id);
-      var cor = o.cor || (p.cores && p.cores[0] ? CI.corPadrao(p).nome : null);
+      // nome de cor que não existe (ou nenhum) vira a cor padrão, como na leitura do carrinho
+      var cor = p.cores && p.cores.length ? CI.normalizaCor(p, o.cor || null) : (o.cor || null);
       if (!CI.podeComprar(p, cor)) { toast('Essa cor está esgotada. Escolha outra.'); return false; }
       var tam = o.tamanho || (p.tamanhos ? p.tamanhos[0] : null);
       var qtd = Math.max(1, parseInt(o.qtd, 10) || 1);
@@ -93,6 +100,11 @@
   function fotoProd(p, nome, tam) {
     return CI.fotoDaCor(p, nome || CI.corPadrao(p).nome, tam) || CI.img(p.imgs[0], tam === 'g' ? 1100 : 640, tam === 'g' ? 1375 : 800);
   }
+  /* botão Adicionar do card: o rótulo diz a cor (estofados) e, na cor esgotada, o botão vira "Esgotado" e não vende */
+  function addCard(p, cor) {
+    var esg = !!(cor && cor.esgotado), nome = p.nome + (cor && cor.foto ? ' em ' + cor.nome : '');
+    return { esg: esg, rotulo: esg ? nome + ', cor esgotada' : 'Adicionar ' + nome + ' ao carrinho', texto: esg ? 'Esgotado' : 'Adicionar' };
+  }
   function urlProd(p, cor) { return 'produto.html?id=' + encodeURIComponent(p.id) + (cor && cor.slug ? '&cor=' + cor.slug : ''); }
 
   /* bolinhas de cor do card: até 5 e depois +n. Nos estofados cada uma é um link para a cor e troca a foto do card. */
@@ -121,7 +133,7 @@
         (p.imgs[1] && !estudio ? '<img class="card-img card-img-2" src="' + CI.img(p.imgs[1], 640, 800) + '" alt="" loading="lazy" width="640" height="800">' : '') +
         selo +
       '</a>' +
-      '<button class="card-add" type="button" data-add="' + esc(p.id) + '"' + (estudio ? ' data-cor="' + esc(cor.nome) + '"' : '') + ' aria-label="Adicionar ' + esc(p.nome) + ' ao carrinho">' + I.mais + '<span>Adicionar</span></button></div>' +
+      (function (b) { return '<button class="card-add" type="button" data-add="' + esc(p.id) + '"' + (estudio ? ' data-cor="' + esc(cor.nome) + '"' : '') + (b.esg ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(b.rotulo) + '">' + I.mais + '<span>' + b.texto + '</span></button></div>'; })(addCard(p, cor)) +
       '<div class="card-info">' +
         '<h3 class="card-nome"><a href="' + url + '">' + esc(p.nome) + '</a></h3>' +
         '<p class="card-mat">' + esc(p.material) + '</p>' +
@@ -211,7 +223,7 @@
         '<div class="dr-sub">' + linksHTML(m) + '</div></details></li>';
     }).join('');
     return '' +
-      '<div class="anuncio faixa faixa--terracota" data-ipanema="Mensagem no cabeçalho" data-tipo="app"><div class="wrap anuncio-in">' +
+      '<div class="anuncio faixa faixa--terracota" data-ipanema="Barra de anúncio (as mensagens se alternam)" data-tipo="secao"><div class="wrap anuncio-in">' +
         '<span>Frete grátis no DF em compras acima de ' + CI.money(CI.freteGratis).replace(',00', '') + '</span>' +
         '<span class="anuncio-2">Até 10x sem juros no cartão</span>' +
         '<a href="sobre.html#loja" class="anuncio-3">Loja em Vicente Pires, aberta de segunda a sábado</a>' +
@@ -420,6 +432,7 @@
       if (t.closest('[data-close]') || t.closest('[data-veu]')) { e.preventDefault(); close(); return; }
       var add = t.closest('[data-add]');
       // como na loja: adicionar abre o carrinho lateral (o foco volta ao botão ao fechar)
+      if (add && add.getAttribute('aria-disabled') === 'true') { e.preventDefault(); toast('Essa cor está esgotada. Escolha outra.'); return; }
       if (add) { e.preventDefault(); if (Cart.add(add.getAttribute('data-add'), { cor: add.getAttribute('data-cor') || undefined }) !== false) open('carrinho'); return; }
       var q = t.closest('[data-qtd]');
       if (q) { var i = +q.getAttribute('data-i'); var it = Cart.items()[i]; if (it) Cart.setQty(i, it.qtd + (+q.getAttribute('data-qtd'))); return; }
@@ -457,7 +470,14 @@
       var card = a.closest('.card'); if (!card) return;
       card.querySelector('.card-img').src = a.getAttribute('data-card-cor');
       $$('.card-media, .card-nome a', card).forEach(function (l) { l.href = a.getAttribute('href'); });
-      var add = card.querySelector('[data-add]'); if (add) add.setAttribute('data-cor', a.getAttribute('data-cor-nome'));
+      var add = card.querySelector('[data-add]');
+      if (add) {
+        var p = CI.byId(add.getAttribute('data-add')), b = addCard(p, CI.corPorNome(p, a.getAttribute('data-cor-nome')));
+        add.setAttribute('data-cor', a.getAttribute('data-cor-nome'));
+        add.setAttribute('aria-label', b.rotulo);
+        if (b.esg) add.setAttribute('aria-disabled', 'true'); else add.removeAttribute('aria-disabled');
+        add.querySelector('span').textContent = b.texto;
+      }
       $$('.card-cor', card).forEach(function (d) { d.classList.toggle('on', d === a); });
     }
     document.addEventListener('mouseover', trocaCorCard);

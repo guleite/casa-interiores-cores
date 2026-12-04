@@ -462,7 +462,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var rel = [], vistas = {};
   cand.forEach(function (x) { if (rel.length < 4 && !vistas[x.categoria]) { vistas[x.categoria] = 1; rel.push(x); } }); // uma por categoria
   cand.forEach(function (x) { if (rel.length < 4 && rel.indexOf(x) < 0) rel.push(x); });
-  $('[data-relacionados]').innerHTML = rel.map(UI.productCard).join('');
+  $('[data-relacionados]').innerHTML = rel.map(function (p) { return UI.productCard(p); }).join('');
 
   /* ---------- barra fixa de compra no celular ---------- */
   var barra = $('[data-barra-compra]'), principal = $('.compra [data-comprar]');
