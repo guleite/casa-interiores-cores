@@ -758,3 +758,14 @@
 
 /* barra fixa com a miniatura da cor */
 .barra-compra-foto { flex: none; width: 44px; height: 55px; border-radius: 6px; object-fit: cover; background: var(--estudio); }
+
+/* ---------- categoria v2: guia "Qual tecido escolher?" ---------- */
+.guia-cab { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.guia-lista { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.25rem, 2.5vw, 2rem); }
+.guia-item { display: grid; gap: .6rem; align-content: start; justify-items: start; }
+.guia-amostra { width: 100%; aspect-ratio: 1; margin-bottom: .4rem; border-radius: var(--r-md); background-color: var(--estudio); background-size: 300%; background-repeat: no-repeat; }
+.guia-item h3 { font-size: var(--t-xl); font-weight: 500; }
+.guia-item p { font-size: var(--t-sm); }
+.guia-item .link { margin-top: .3rem; }
+@media (max-width: 900px) { .guia-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .guia-lista { grid-template-columns: minmax(0, 1fr); } .guia-amostra { aspect-ratio: 16 / 9; } }

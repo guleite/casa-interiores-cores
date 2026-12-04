@@ -262,6 +262,12 @@
   ];
   function semAcento(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
   function familiaDaCor(nome) { var n = semAcento(nome); for (var i = 0; i < FAMILIAS.length; i++) if (FAMILIAS[i].re.test(n)) return FAMILIAS[i].v; return null; }
+  // primeira cor do produto que cai na família (o card do filtro abre nela)
+  function corDaFamilia(p, familia) { for (var i = 0; i < p.cores.length; i++) if (familiaDaCor(p.cores[i].nome) === familia) return p.cores[i]; return null; }
+  // filtro "Tecido": v = veludo | boucle | linho | couro; vale o tecido do estofado ou a palavra no material
+  function temTecido(p, v) {
+    return (p.tecidos || []).some(function (t) { return semAcento(t.tipo) === v; }) || semAcento(p.material).indexOf(v) > -1;
+  }
 
   window.CI = {
     P: P, img: img, money: money, pix: pix, parcela: parcela,
@@ -269,7 +275,7 @@
     byId: byId, catName: catName, ambName: ambName, frete: frete,
     foto: foto, corPorSlug: corPorSlug, corPorNome: corPorNome, corPadrao: corPadrao, corInicial: corInicial,
     normalizaCor: normalizaCor, podeComprar: podeComprar, fotoDaCor: fotoDaCor,
-    TECIDOS: TECIDOS, FAMILIAS: FAMILIAS, familiaDaCor: familiaDaCor,
+    TECIDOS: TECIDOS, FAMILIAS: FAMILIAS, familiaDaCor: familiaDaCor, corDaFamilia: corDaFamilia, temTecido: temTecido,
     whatsapp: 'https://wa.me/5561981957946',
     freteGratis: 1500
   };

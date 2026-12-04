@@ -17,27 +17,16 @@ document.addEventListener('DOMContentLoaded', function () {
     { v: '3000-6000', nome: 'De R$ 3.000 a R$ 6.000', ok: function (n) { return n > 3000 && n <= 6000; } },
     { v: 'acima-6000', nome: 'Acima de R$ 6.000', ok: function (n) { return n > 6000; } }
   ];
-  // famílias de cor: agrupam os nomes das variações (na loja real, valores da variação "Cor")
-  var CORES = [
-    { v: 'claros', nome: 'Off-white e cru', hex: '#E9E3D8', re: /off-white|cru|cupula/ },
-    { v: 'areia', nome: 'Areia e natural', hex: '#CDBFA9', re: /areia|juta|carvalho/ },
-    { v: 'oliva', nome: 'Oliva', hex: '#6E7458', re: /oliva/ },
-    { v: 'terra', nome: 'Caramelo e terra', hex: '#A5683F', re: /caramelo|terra|ferrugem/ },
-    { v: 'bordo', nome: 'Bordô', hex: '#6B2C2C', re: /bordo/ },
-    { v: 'madeira', nome: 'Madeira e marrom', hex: '#8A6446', re: /freijo|nogueira|demolicao|cafe/ },
-    { v: 'preto', nome: 'Preto', hex: '#22201E', re: /pret/ }
+  // famílias de cor (data.js): um produto entra se tiver alguma cor da família
+  var CORES = CI.FAMILIAS;
+  var TECIDOS_F = [
+    { v: 'veludo', nome: 'Veludo' },
+    { v: 'boucle', nome: 'Bouclé' },
+    { v: 'linho', nome: 'Linho' },
+    { v: 'couro', nome: 'Couro' }
   ];
-  var MATERIAIS = [
-    { v: 'madeira', nome: 'Madeira', re: /madeira|mdf/ },
-    { v: 'boucle', nome: 'Bouclé', re: /boucle/ },
-    { v: 'linho', nome: 'Linho e algodão', re: /linho|algodao/ },
-    { v: 'veludo', nome: 'Veludo', re: /veludo/ },
-    { v: 'couro', nome: 'Couro', re: /couro/ },
-    { v: 'ceramica', nome: 'Cerâmica', re: /ceramica/ },
-    { v: 'juta', nome: 'Juta', re: /juta/ }
-  ];
-  var temCor = function (c) { return function (p) { return p.cores.some(function (x) { return c.re.test(norm(x.nome)); }); }; };
-  var temMat = function (m) { return function (p) { return m.re.test(norm(p.material)); }; };
+  var temCor = function (c) { return function (p) { return !!CI.corDaFamilia(p, c.v); }; };
+  var temTec = function (t) { return function (p) { return CI.temTecido(p, t.v); }; };
   var achar = function (lista, v) { for (var i = 0; i < lista.length; i++) if (lista[i].v === v) return lista[i]; return null; };
 
   var DESC = {
@@ -84,8 +73,8 @@ document.addEventListener('DOMContentLoaded', function () {
     { k: 'ambs', nome: 'Ambiente', ip: ['Ambientes cadastrados como categorias', 'nativo'], ops: CI.ambientes.map(function (a) { return { v: a.slug, nome: a.nome, n: conta(function (p) { return p.ambientes.indexOf(a.slug) > -1; }) }; }) },
     { k: 'preco', nome: 'Preço', radio: true, ops: [{ v: '', nome: 'Qualquer preço' }].concat(FAIXAS.map(function (f) { return { v: f.v, nome: f.nome, n: conta(function (p) { return f.ok(p.preco); }) }; })) },
     // o filtro nativo usa os nomes exatos das variações; agrupar em famílias de cor pede app ou ajuste
-    { k: 'cores', nome: 'Cor e acabamento', cor: true, ip: ['Cores agrupadas por família (a confirmar)', 'app'], ops: CORES.map(function (c) { return { v: c.v, nome: c.nome, hex: c.hex, n: conta(temCor(c)) }; }) },
-    { k: 'mats', nome: 'Material', fechado: true, ip: ['Filtro por material (campos personalizados)', 'app'], ops: MATERIAIS.map(function (m) { return { v: m.v, nome: m.nome, n: conta(temMat(m)) }; }) }
+    { k: 'cores', nome: 'Cor', cor: true, ip: ['Cores agrupadas por família (a confirmar)', 'app'], ops: CORES.map(function (c) { return { v: c.v, nome: c.nome, hex: c.hex, n: conta(temCor(c)) }; }) },
+    { k: 'mats', nome: 'Tecido', ip: ['Filtro por tecido (campos personalizados)', 'app'], ops: TECIDOS_F.map(function (t) { return { v: t.v, nome: t.nome, n: conta(temTec(t)) }; }) }
   ];
   var corpo = $('[data-filtros-corpo]');
   corpo.innerHTML = grupos.map(function (g) {
@@ -114,7 +103,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (st.ambs.length && !p.ambientes.some(function (a) { return st.ambs.indexOf(a) > -1; })) return false;
     if (st.preco && !achar(FAIXAS, st.preco).ok(p.preco)) return false;
     if (st.cores.length && !st.cores.some(function (v) { return temCor(achar(CORES, v))(p); })) return false;
-    if (st.mats.length && !st.mats.some(function (v) { return temMat(achar(MATERIAIS, v))(p); })) return false;
+    if (st.mats.length && !st.mats.some(function (v) { return temTec(achar(TECIDOS_F, v))(p); })) return false;
     return true;
   }
   function ordenar(lista) {
@@ -167,7 +156,7 @@ document.addEventListener('DOMContentLoaded', function () {
     st.ambs.forEach(function (v) { t.push(['ambs', v, CI.ambName(v)]); });
     if (st.preco) t.push(['preco', st.preco, achar(FAIXAS, st.preco).nome]);
     st.cores.forEach(function (v) { t.push(['cores', v, achar(CORES, v).nome]); });
-    st.mats.forEach(function (v) { t.push(['mats', v, achar(MATERIAIS, v).nome]); });
+    st.mats.forEach(function (v) { t.push(['mats', v, achar(TECIDOS_F, v).nome]); });
     $('[data-ativos]').innerHTML = t.map(function (x) {
       return '<button type="button" class="ativo-chip" data-tira="' + x[0] + ':' + x[1] + '" aria-label="Tirar o filtro ' + esc(x[2]) + '">' + esc(x[2]) + I.fechar + '</button>';
     }).join('') + (t.length > 1 ? '<button type="button" class="limpar-tudo" data-limpar>Limpar filtros</button>' : '');
@@ -184,17 +173,24 @@ document.addEventListener('DOMContentLoaded', function () {
     try { history.replaceState(null, '', 'categoria.html' + (s ? '?' + s : '')); } catch (e) { /* file:// pode recusar; a página segue funcionando */ }
   }
 
-  var grade = $('[data-lista]'), vazio = $('[data-vazio]'), mais = $('.mais-wrap');
+  var grade = $('[data-lista]'), vazio = $('[data-vazio]'), mais = $('.mais-wrap'), guia = $('[data-guia-tecidos]');
+  // com o filtro de cor ativo, o card abre na primeira cor do produto que cai numa família marcada
+  function corDoFiltro(p) {
+    for (var i = 0; i < st.cores.length; i++) { var c = CI.corDaFamilia(p, st.cores[i]); if (c && c.slug) return c.slug; }
+    return '';
+  }
   function render() {
     var lista = ordenar(base.filter(passa));
     var n = lista.length, vis = lista.slice(0, st.mostrar);
-    grade.innerHTML = vis.map(UI.productCard).join('');
+    grade.innerHTML = vis.map(function (p) { return UI.productCard(p, { cor: corDoFiltro(p) }); }).join('');
     grade.hidden = !n; vazio.hidden = !!n;
     $('[data-contagem]').innerHTML = '<strong>' + n + '</strong> ' + (n === 1 ? 'produto' : 'produtos');
     $('[data-contagem-2]').textContent = n === 0 ? 'Nenhum produto' : 'Ver ' + n + (n === 1 ? ' produto' : ' produtos');
     mais.hidden = n <= st.mostrar;
     $('[data-mostrando]').textContent = 'Você viu ' + vis.length + ' de ' + n + ' produtos';
     $('[data-barra-mais]').style.width = (n ? Math.round(vis.length / n * 100) : 0) + '%';
+    // guia de tecidos: só na lista geral e em sofás/poltronas (não na busca)
+    guia.hidden = !!busca || !st.cats.every(function (c) { return c === 'sofas' || c === 'poltronas'; });
     cabecalho(); ativos(); marcarInputs(); syncUrl();
   }
   function reinicia() { st.mostrar = POR_PAGINA; render(); }
@@ -235,6 +231,36 @@ document.addEventListener('DOMContentLoaded', function () {
       st.cats = []; st.sub = ''; st.ambs = []; st.preco = ''; st.cores = []; st.mats = [];
       reinicia();
     }
+  });
+
+  /* ---------- guia "Qual tecido escolher?" (Descrição da categoria) ---------- */
+  var GUIA = [
+    { v: 'veludo', tipo: 'Veludo', id: 'sofa-jatoba', cor: 'mostarda', pos: [40, 71] },
+    { v: 'boucle', tipo: 'Bouclé', id: 'poltrona-nuvem', cor: 'rosa' },
+    { v: 'linho', tipo: 'Linho', id: 'sofa-paranoa', cor: 'oliva', pos: [40, 48] },
+    { v: 'couro', tipo: 'Couro', id: 'poltrona-pequi', cor: 'caramelo' }
+  ];
+  $('[data-guia-lista]').innerHTML = GUIA.map(function (g) {
+    var p = CI.byId(g.id), c = p && CI.corPorSlug(p, g.cor), t = CI.TECIDOS[g.tipo];
+    if (!p || !c || !t) return '';
+    // amostra = recorte de perto da foto grande (a miniatura fica borrada ampliada)
+    var pos = g.pos || p.recorte.perto; // a amostra quadrada mostra menos altura que o slide 4:5 da galeria
+    return '<li class="guia-item">' +
+      '<span class="guia-amostra" role="img" aria-label="' + esc(c.nome) + ' visto de perto" style="background-image:url(' + CI.foto(c.foto) + ');background-position:' + pos[0] + '% ' + pos[1] + '%"></span>' +
+      '<h3>' + g.tipo + '</h3>' +
+      '<p><strong>Para que serve.</strong> ' + esc(t.uso) + '</p>' +
+      '<p class="muted"><strong>Cuidados.</strong> ' + esc(t.limpeza) + '</p>' +
+      '<button type="button" class="link" data-guia-tecido="' + g.v + '">Ver peças em ' + g.tipo.toLowerCase() + '</button>' +
+      '</li>';
+  }).join('');
+  $('[data-guia-lista]').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-guia-tecido]'); if (!b) return;
+    st.mats = [b.getAttribute('data-guia-tecido')];
+    reinicia();
+    var alvo = $('[data-contagem]');
+    alvo.setAttribute('tabindex', '-1');
+    $('.lista').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    alvo.focus({ preventScroll: true });
   });
 
   $('[data-ordem]').addEventListener('change', function (e) { st.ordem = e.target.value; render(); });
