@@ -5,66 +5,39 @@
    HOME
    ========================================================= */
 
-/* ---------- herói "cartela" (Banner rotativo do Ipanema) ----------
-   Painel chapado na cor do slide + foto do Jatobá nessa cor. A seção é uma .faixa: o JS troca .faixa--<cor>. */
-.cartela {
-  --pad-e: max(var(--gut), calc((100vw - var(--max)) / 2 + var(--gut)));
-  transition: background-color .8s var(--ease), color .8s var(--ease);
-}
-.cart-in {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  grid-template-rows: 1fr auto auto 1fr auto;
-  grid-template-areas: ". foto" "txt foto" "cta foto" ". foto" "nav foto";
-  height: max(440px, min(clamp(460px, 42vw, 620px), calc(100svh - var(--header-h) - 34px)));
-}
-.cart-textos { grid-area: txt; display: grid; padding-inline: var(--pad-e) clamp(2rem, 4vw, 4rem); }
-.cart-txt { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .6s var(--ease), visibility 0s linear .6s; }
-.cart-txt.ativo { opacity: 1; visibility: visible; transition-delay: 0s; }
-.cart-tit { margin-top: .8rem; font-size: clamp(1.9rem, .6rem + 2.8vw, 3rem); font-weight: 400; line-height: 1.05; letter-spacing: -0.025em; }
-.cart-preco { margin-top: 1rem; font-size: var(--t-sm); color: var(--faixa-suave); }
-.cart-preco strong { margin-right: .2rem; font-size: var(--t-lg); font-weight: 500; color: var(--faixa-tx); }
-.cart-cta { grid-area: cta; justify-self: start; margin: 1.75rem 0 0 var(--pad-e); }
-.cart-nav { grid-area: nav; justify-self: start; display: flex; align-items: center; gap: .5rem; margin: 0 0 clamp(1.25rem, 3vw, 2.25rem) var(--pad-e); }
-.cart-amostras { display: flex; gap: .2rem; }
-/* amostra: círculo de 36 px na cor do slide dentro de um alvo de 48 px; o anel em volta enche até a próxima cor */
-.cart-am { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; }
-.cart-am::before { content: ''; width: 36px; height: 36px; border-radius: 50%; background: var(--am); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--faixa-tx) 45%, transparent); transition: transform .25s var(--ease); }
-.cart-am:hover::before { transform: scale(1.07); }
-.cart-anel { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
-.cart-anel circle { fill: none; stroke-width: 2; }
-.cart-anel .trilha { stroke: transparent; }
-.cart-anel .prog { stroke: var(--faixa-tx); stroke-dasharray: 138.23; stroke-dashoffset: 138.23; }
-.cart-am[aria-selected="true"] .trilha { stroke: color-mix(in srgb, var(--faixa-tx) 28%, transparent); }
-.cart-am[aria-selected="true"] .prog { stroke-dashoffset: 0; }
-@keyframes anelEnche { from { stroke-dashoffset: 138.23; } to { stroke-dashoffset: 0; } }
-.cartela[data-auto="on"] .cart-am[aria-selected="true"] .prog,
-.cartela[data-auto="parado"] .cart-am[aria-selected="true"] .prog { animation: anelEnche 7s linear both; }
-.cartela[data-auto="parado"] .cart-am[aria-selected="true"] .prog { animation-play-state: paused; }
-.cart-pausa { border: 1px solid color-mix(in srgb, var(--faixa-tx) 40%, transparent); }
-.cart-pausa:hover { background: color-mix(in srgb, var(--faixa-tx) 14%, transparent); }
-.cart-foto { grid-area: foto; position: relative; overflow: hidden; background: #EAE7E2; touch-action: pan-y; }
-/* a foto encolhe um pouco dentro do quadro para o sofá inteiro caber; as bordas esfumam no tom do fundo do estúdio */
-.cart-foto img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;
-  transform: scale(.86); transform-origin: 50% 64%; transition: opacity .8s var(--ease);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(180deg, transparent, #000 4%, #000 96%, transparent);
-  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(180deg, transparent, #000 4%, #000 96%, transparent);
-  mask-composite: intersect;
-}
-.cart-foto img.ativo { opacity: 1; }
-@media (max-width: 1100px) { .cart-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* ---------- banner de imagem (Banner rotativo do Ipanema) ----------
+   Largura toda, arte 3:1 no computador (até 640 px de altura) e 8:9 no celular. O texto está na própria imagem.
+   Em telas médias a arte não fica mais baixa que 340 px: corta o lado da foto (object-position no <img>) e o texto fica inteiro. */
+.banner { position: relative; overflow: hidden; background: var(--areia); }
+.ban-slides { display: grid; touch-action: pan-y; }
+.ban-slide { grid-area: 1 / 1; display: block; opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s linear .7s; }
+.ban-slide.ativo { opacity: 1; visibility: visible; transition-delay: 0s; }
+.ban-slide img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; min-height: 340px; max-height: 640px; object-fit: cover; }
+.ban-link { display: block; }
+.ban-link:focus-visible { outline-offset: -4px; }
+.ban-seta { position: absolute; top: 50%; z-index: 1; margin-top: -22px; background: color-mix(in srgb, var(--branco) 88%, transparent); color: var(--carvao); opacity: 0; transition: opacity .25s var(--ease), background-color .2s; }
+.ban-seta--ant { left: clamp(.75rem, 1.5vw, 1.5rem); }
+.ban-seta--prox { right: clamp(.75rem, 1.5vw, 1.5rem); }
+.ban-seta:hover { background: var(--branco); }
+.banner:hover .ban-seta, .ban-seta:focus-visible { opacity: 1; }
+.ban-nav { position: absolute; left: 50%; bottom: clamp(.75rem, 1.6vw, 1.25rem); z-index: 1; transform: translateX(-50%); display: flex; align-items: center; gap: .25rem; padding: 0 .25rem 0 .75rem; border-radius: 999px; background: color-mix(in srgb, var(--carvao) 55%, transparent); }
+.ban-pontos { display: flex; }
+/* ponto: traço de 8 px num alvo de 32 px; o do slide atual vira uma barra que enche até o próximo banner */
+.ban-ponto { position: relative; display: grid; place-items: center; width: 24px; height: 32px; transition: width .35s var(--ease); }
+.ban-ponto span { position: relative; width: 8px; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--branco) 55%, transparent); overflow: hidden; transition: width .35s var(--ease); }
+.ban-ponto[aria-current="true"] { width: 40px; }
+.ban-ponto[aria-current="true"] span { width: 28px; }
+.ban-ponto[aria-current="true"] span::after { content: ''; position: absolute; inset: 0; background: var(--branco); transform-origin: left; }
+@keyframes banEnche { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.banner[data-auto="on"] .ban-ponto[aria-current="true"] span::after,
+.banner[data-auto="parado"] .ban-ponto[aria-current="true"] span::after { animation: banEnche 6s linear both; }
+.banner[data-auto="parado"] .ban-ponto[aria-current="true"] span::after { animation-play-state: paused; }
+.ban-pausa { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--branco); }
+.ban-pausa:hover { background: color-mix(in srgb, var(--branco) 18%, transparent); }
+.ban-nav :focus-visible { outline-color: var(--branco); }
 @media (max-width: 700px) {
-  /* celular: o campo de cor ocupa o slide; texto em cima, foto num cartão, amostras sobre a borda de baixo da foto, botão no fim */
-  .cart-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "txt" "foto" "nav" "cta"; height: auto; padding: 1.75rem var(--gut) 1.5rem; }
-  .cart-textos { padding: 0; }
-  .cart-tit { margin-top: .6rem; font-size: clamp(1.75rem, 1.1rem + 2.8vw, 2.25rem); }
-  .cart-preco { margin-top: .6rem; }
-  .cart-foto { aspect-ratio: 4 / 3; margin-top: 1.25rem; border-radius: var(--r-md); }
-  /* a pílula das amostras cobre a borda de baixo: a foto sobe e encolhe para o pé do sofá ficar à vista */
-  .cart-foto img { object-position: 50% 85% !important; transform: scale(.8); transform-origin: 50% 36%; }
-  .cart-nav { position: relative; z-index: 1; justify-self: center; margin: -26px 0 0; padding: 2px 6px; border-radius: 999px; background: var(--faixa-bg); transition: background-color .8s var(--ease); }
-  .cart-pausa { width: 40px; height: 40px; }
-  .cart-cta { justify-self: stretch; margin: 1rem 0 0; }
+  .ban-slide img { aspect-ratio: 8 / 9; min-height: 0; max-height: none; }
+  .ban-seta { display: none; }
 }
 
 /* botões de ação usados também em outras páginas */

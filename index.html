@@ -21,17 +21,44 @@
   <main id="conteudo">
     <h1 class="sr-only">Casa Interiores e Design: móveis e decoração em Brasília</h1>
 
-    <!-- 1. Banner rotativo (Slideshow): o Sofá Jatobá nas cores da cartela; o painel muda de cor com o slide -->
-    <section class="cartela faixa faixa--mostarda" data-cartela data-auto="off" aria-roledescription="carrossel" aria-label="Sofá Jatobá em cinco cores de veludo"
-      data-ipanema="Banner rotativo (Slideshow): imagem de computador e de celular por slide, com Título, Texto e Botão" data-tipo="secao">
-      <div class="cart-in">
-        <div class="cart-textos" data-cart-textos aria-live="off"></div>
-        <div class="cart-foto" data-cart-foto aria-hidden="true"></div>
-        <div class="cart-nav" data-ipanema="Amostras de tecido como navegação (CSS e JS no tema)" data-tipo="app">
-          <div class="cart-amostras" role="tablist" aria-label="Escolha a cor do veludo" data-cart-amostras></div>
-          <button class="ic-btn cart-pausa" type="button" data-cart-pausa aria-label="Pausar a troca automática das cores"></button>
+    <!-- 1. Banner rotativo (Slideshow): banners de imagem na largura toda. Cada slide é uma arte pronta, com o texto
+         dentro da imagem: uma de computador (1920 × 640) e uma de celular (800 × 900), e o link do slide. -->
+    <section class="banner" data-banner data-auto="off" aria-roledescription="carrossel" aria-label="Destaques da loja"
+      data-ipanema="Banner rotativo (Slideshow): por slide, imagem de computador 1920 × 640 e de celular 800 × 900, com o texto na arte, e um link" data-tipo="secao">
+      <div class="ban-slides" data-ban-slides>
+        <div class="ban-slide ativo" role="group" aria-roledescription="slide" aria-label="1 de 3">
+          <a class="ban-link" href="categoria.html?cat=sofas">
+            <picture>
+              <source media="(max-width: 700px)" srcset="assets/img/banner/sofas-fabrica-cel.jpg" width="800" height="900">
+              <img src="assets/img/banner/sofas-fabrica-pc.jpg" width="1920" height="640" style="object-position: 100% 50%" fetchpriority="high"
+                alt="Sofás da nossa fábrica: na medida e na cor da sua sala. Veludo, linho, bouclé ou couro, feitos aqui em Brasília. Ver sofás.">
+            </picture>
+          </a>
         </div>
-        <a class="btn btn-cor cart-cta" data-cart-cta href="produto.html?id=sofa-jatoba">Ver nesta cor</a>
+        <div class="ban-slide" role="group" aria-roledescription="slide" aria-label="2 de 3">
+          <a class="ban-link" href="categoria.html">
+            <picture>
+              <source media="(max-width: 700px)" srcset="assets/img/banner/frete-df-cel.jpg" width="800" height="900">
+              <img src="assets/img/banner/frete-df-pc.jpg" width="1920" height="640" style="object-position: 0% 50%" fetchpriority="low"
+                alt="Entrega no DF: frete grátis acima de R$ 1.500. E até 10x sem juros no cartão, ou 5% de desconto no Pix. Ver os produtos.">
+            </picture>
+          </a>
+        </div>
+        <div class="ban-slide" role="group" aria-roledescription="slide" aria-label="3 de 3">
+          <a class="ban-link" href="ambientes.html">
+            <picture>
+              <source media="(max-width: 700px)" srcset="assets/img/banner/ambientes-cel.jpg" width="800" height="900">
+              <img src="assets/img/banner/ambientes-pc.jpg" width="1920" height="640" style="object-position: 0% 50%" fetchpriority="low"
+                alt="Ambientes completos: monte a sala inteira com a gente. Sofá, tapete, mesa e luminária que já combinam entre si. Ver ambientes.">
+            </picture>
+          </a>
+        </div>
+      </div>
+      <button class="ic-btn ban-seta ban-seta--ant" type="button" data-ban-seta="-1" aria-label="Banner anterior"></button>
+      <button class="ic-btn ban-seta ban-seta--prox" type="button" data-ban-seta="1" aria-label="Próximo banner"></button>
+      <div class="ban-nav">
+        <div class="ban-pontos" data-ban-pontos></div>
+        <button class="ban-pausa" type="button" data-ban-pausa aria-label="Pausar a troca automática dos banners"></button>
       </div>
     </section>
 

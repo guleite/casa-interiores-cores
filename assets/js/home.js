@@ -1,4 +1,4 @@
-/* Home — herói "cartela", benefícios, categorias, vitrines, tecidos da fábrica, cenários, Cerrado, depoimentos, Instagram */
+/* Home — banner de imagem, benefícios, categorias, vitrines, tecidos da fábrica, cenários, Cerrado, depoimentos, Instagram */
 document.addEventListener('DOMContentLoaded', function () {
   var CI = window.CI, UI = window.UI, $ = UI.$, $$ = UI.$$, I = UI.icons, esc = UI.esc;
   var semMov = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -10,84 +10,58 @@ document.addEventListener('DOMContentLoaded', function () {
   $$('.seta-btn').forEach(function (b) { b.innerHTML = b.getAttribute('data-trilho-btn') === '-1' ? I.setaEsq : I.seta; });
   var artigo = function (p) { return /^Poltrona|^Cadeira|^Mesa/.test(p.nome) ? 'a ' : 'o '; };
 
-  /* ---------- 1. herói "cartela": o Sofá Jatobá em cinco cores de veludo ----------
-     Na loja real: "Banner rotativo (Slideshow)" do Ipanema, um slide por cor, com a imagem de computador
-     (painel chapado + foto) e a de celular. As amostras redondas no lugar dos pontos pedem CSS e JS no tema. */
-  var jat = CI.byId('sofa-jatoba');
-  // a cor do painel é a da cartela com o mesmo nome; a do texto vem de .faixa--<cor> (claro ou carvão)
-  var cartela = ['mostarda', 'terracota', 'petroleo', 'oliva', 'rosa'].map(function (slug) {
-    return { c: CI.corPorSlug(jat, slug), faixa: 'faixa--' + slug, token: 'var(--' + slug + ')' };
-  });
-  var cart = $('[data-cartela]'), textos = $('[data-cart-textos]'), fotoBox = $('[data-cart-foto]');
-  var amBox = $('[data-cart-amostras]'), cta = $('[data-cart-cta]'), pausaC = $('[data-cart-pausa]');
-  var precoJat = '<strong>' + CI.money(jat.preco) + '</strong> ou 10x de ' + CI.money(CI.parcela(jat.preco)) + ' sem juros';
-  textos.innerHTML = cartela.map(function (s, i) {
-    return '<div class="cart-txt" id="cart-slide-' + i + '" role="tabpanel" aria-roledescription="slide" aria-labelledby="cart-am-' + i + '">' +
-      '<span class="kicker">' + esc(jat.nome) + '</span><h2 class="cart-tit">' + esc(s.c.nome) + '</h2><p class="cart-preco">' + precoJat + '</p></div>';
+  /* ---------- 1. banner de imagem: "Banner rotativo (Slideshow)" do Ipanema ----------
+     Os slides (arte de computador e de celular, com o texto na imagem) estão no HTML; aqui só a troca. */
+  var ban = $('[data-banner]'), bSlides = $$('.ban-slide', ban), bBox = $('[data-ban-slides]');
+  var bPontosBox = $('[data-ban-pontos]'), bPausa = $('[data-ban-pausa]'), bAtual = 0;
+  bPontosBox.innerHTML = bSlides.map(function (s, i) {
+    return '<button class="ban-ponto" type="button" aria-label="Mostrar o banner ' + (i + 1) + ' de ' + bSlides.length + '"><span></span></button>';
   }).join('');
-  var heroi = jat.recorte.heroi;
-  fotoBox.innerHTML = cartela.map(function (s, i) {
-    return '<img src="' + CI.foto(s.c.foto) + '" alt="" width="896" height="1120" style="object-position:' + heroi[0] + '% ' + heroi[1] + '%"' + (i ? ' fetchpriority="low"' : ' fetchpriority="high"') + '>';
-  }).join('');
-  amBox.innerHTML = cartela.map(function (s, i) {
-    return '<button class="cart-am" type="button" role="tab" id="cart-am-' + i + '" aria-controls="cart-slide-' + i + '" aria-label="' + esc(s.c.nome) + '" style="--am:' + s.token + '">' +
-      '<svg class="cart-anel" viewBox="0 0 48 48" aria-hidden="true"><circle class="trilha" cx="24" cy="24" r="22"/><circle class="prog" cx="24" cy="24" r="22"/></svg></button>';
-  }).join('');
-  var cTxts = $$('.cart-txt', textos), cFotos = $$('img', fotoBox), cAms = $$('.cart-am', amBox), cAtual = 0;
-  function cMostra(i, pessoa) {
-    cAtual = (i + cartela.length) % cartela.length;
-    var s = cartela[cAtual];
-    // a troca só é anunciada pelo leitor de tela quando foi a pessoa que pediu
-    textos.setAttribute('aria-live', pessoa ? 'polite' : 'off');
-    cartela.forEach(function (x) { cart.classList.remove(x.faixa); });
-    cart.classList.add(s.faixa);
-    cTxts.forEach(function (t, k) { var on = k === cAtual; t.classList.toggle('ativo', on); t.inert = !on; });
-    cFotos.forEach(function (f, k) { f.classList.toggle('ativo', k === cAtual); });
-    cAms.forEach(function (a, k) { var on = k === cAtual; a.setAttribute('aria-selected', String(on)); a.tabIndex = on ? 0 : -1; });
-    cta.href = UI.urlProd(jat, s.c);
-    cta.innerHTML = 'Ver nesta cor<span class="sr-only">: ' + esc(jat.nome) + ' em ' + esc(s.c.nome.toLowerCase()) + '</span>';
+  var bPontos = $$('.ban-ponto', bPontosBox);
+  $$('[data-ban-seta]', ban).forEach(function (b) { b.innerHTML = b.getAttribute('data-ban-seta') === '-1' ? I.setaEsq : I.seta; });
+  function bMostra(i) {
+    bAtual = (i + bSlides.length) % bSlides.length;
+    bSlides.forEach(function (s, k) { var on = k === bAtual; s.classList.toggle('ativo', on); s.inert = !on; });
+    bPontos.forEach(function (p, k) { if (k === bAtual) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); });
   }
 
-  // troca automática, como na v1: o anel da amostra ativa fecha (CSS) e entra a próxima cor.
-  // Para com o mouse sobre o herói, quando o foco do teclado entra nele (volta só pelo botão),
+  // troca automática a cada 6 s: a barra do ponto atual enche (CSS) e entra o próximo banner.
+  // Para com o mouse sobre o banner, quando o foco do teclado entra nele (volta só pelo botão),
   // com o botão de pausa e com "reduzir movimento" (aí nem começa).
   var ICO_PAUSA = '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>';
   var ICO_PLAY = '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
-  var cPausado = false, cMouse = false;
-  function cAuto() {
-    cart.setAttribute('data-auto', semMov.matches ? 'off' : (cPausado || cMouse ? 'parado' : 'on'));
-    pausaC.hidden = semMov.matches;
-    pausaC.innerHTML = cPausado ? ICO_PLAY : ICO_PAUSA;
-    pausaC.setAttribute('aria-label', cPausado ? 'Retomar a troca automática das cores' : 'Pausar a troca automática das cores');
+  var bPausado = false, bMouse = false;
+  function bAuto() {
+    ban.setAttribute('data-auto', semMov.matches ? 'off' : (bPausado || bMouse ? 'parado' : 'on'));
+    bPausa.hidden = semMov.matches;
+    bPausa.innerHTML = bPausado ? ICO_PLAY : ICO_PAUSA;
+    bPausa.setAttribute('aria-label', bPausado ? 'Retomar a troca automática dos banners' : 'Pausar a troca automática dos banners');
   }
-  if (semMov.addEventListener) semMov.addEventListener('change', cAuto);
-  amBox.addEventListener('animationend', function (e) {
-    if (e.animationName === 'anelEnche' && cart.getAttribute('data-auto') === 'on') cMostra(cAtual + 1, false);
+  if (semMov.addEventListener) semMov.addEventListener('change', bAuto);
+  bPontosBox.addEventListener('animationend', function (e) {
+    if (e.animationName === 'banEnche' && ban.getAttribute('data-auto') === 'on') bMostra(bAtual + 1);
   });
-  pausaC.addEventListener('click', function () { cPausado = !cPausado; cAuto(); });
-  cart.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { cMouse = true; cAuto(); } });
-  cart.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { cMouse = false; cAuto(); } });
-  cart.addEventListener('focusin', function (e) {
-    if (cart.contains(e.relatedTarget)) return;
-    if (e.target.matches && e.target.matches(':focus-visible')) { cPausado = true; cAuto(); }
+  bPontosBox.addEventListener('click', function (e) {
+    var p = e.target.closest('.ban-ponto'); if (p) bMostra(bPontos.indexOf(p));
   });
-  amBox.addEventListener('click', function (e) {
-    var a = e.target.closest('.cart-am'); if (a) cMostra(cAms.indexOf(a), true);
+  $$('[data-ban-seta]', ban).forEach(function (b) {
+    b.addEventListener('click', function () { bMostra(bAtual + (+b.getAttribute('data-ban-seta'))); });
   });
-  amBox.addEventListener('keydown', function (e) {
-    var de = cAms.indexOf(document.activeElement); if (de < 0) de = cAtual;
-    var alvo = { ArrowRight: de + 1, ArrowLeft: de - 1, Home: 0, End: cartela.length - 1 }[e.key];
-    if (alvo === undefined) return;
-    e.preventDefault(); cMostra(alvo, true); cAms[cAtual].focus();
+  bPausa.addEventListener('click', function () { bPausado = !bPausado; bAuto(); });
+  ban.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { bMouse = true; bAuto(); } });
+  ban.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { bMouse = false; bAuto(); } });
+  ban.addEventListener('focusin', function (e) {
+    if (ban.contains(e.relatedTarget)) return;
+    if (e.target.matches && e.target.matches(':focus-visible')) { bPausado = true; bAuto(); }
   });
-  var cx0 = null, cy0 = null;
-  fotoBox.addEventListener('touchstart', function (e) { cx0 = e.touches[0].clientX; cy0 = e.touches[0].clientY; }, { passive: true });
-  fotoBox.addEventListener('touchend', function (e) {
-    if (cx0 === null) return;
-    var dx = e.changedTouches[0].clientX - cx0, dy = e.changedTouches[0].clientY - cy0; cx0 = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) cMostra(cAtual + (dx < 0 ? 1 : -1), true);
+  var bx0 = null, by0 = null;
+  bBox.addEventListener('touchstart', function (e) { bx0 = e.touches[0].clientX; by0 = e.touches[0].clientY; }, { passive: true });
+  bBox.addEventListener('touchend', function (e) {
+    if (bx0 === null) return;
+    var dx = e.changedTouches[0].clientX - bx0, dy = e.changedTouches[0].clientY - by0; bx0 = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) bMostra(bAtual + (dx < 0 ? 1 : -1));
   });
-  cMostra(0, false); cAuto();
+  bMostra(0); bAuto();
 
   /* ---------- 2. benefícios: três itens em caixa alta ---------- */
   var ben = [

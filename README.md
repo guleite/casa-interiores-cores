@@ -6,7 +6,7 @@ A primeira proposta continua no ar: [guleite.github.io/casa-interiores-layout](h
 
 ## Páginas
 
-- `index.html`: página inicial, aberta por uma cartela de cores do Sofá Jatobá que troca sozinha (e pode ser pausada). Seguem os tecidos da fábrica, os cenários e a coleção Cerrado.
+- `index.html`: página inicial, aberta por um banner de imagem na largura toda, com três slides que trocam sozinhos (e podem ser pausados). As artes ficam em `assets/img/banner/`, uma de computador (1920 × 640) e uma de celular (800 × 900) por slide, com o texto na própria imagem, como a loja vai subir no Banner rotativo do Ipanema. As fotos dos ambientes são do Unsplash: trocar pelas da loja. Seguem os tecidos da fábrica, os cenários e a coleção Cerrado.
 - `categoria.html`: lista de produtos com filtros por cor (famílias como Verdes, Azuis, Terrosos) e por tecido, busca e o guia "Qual tecido escolher?" em sofás e poltronas.
 - `produto.html`: página de produto com escolha de tecido e cor por miniaturas, foto do tecido de perto, desenho com as medidas, "Compre junto" (conjunto com 15% de desconto) e avaliações dos clientes.
 - `ambientes.html`: inspiração por ambiente.
