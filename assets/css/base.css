@@ -1,9 +1,18 @@
 /* Casa Interiores e Design — base: tokens, reset, tipografia, botões
-   Fontes (Google Fonts) carregadas via <link> em cada página: só Jost, pesos 400 e 500. *
+   Fontes (Google Fonts) carregadas via <link> em cada página: só Jost, pesos 400 e 500. */
 
 :root {
   /* cor */
-  --cal: #F3EFE8;          /* fundo — reboco de cal */
+  --cal: #F6F3EE;          /* fundo — reboco de cal */
+  --estudio: #ECE9E4;      /* fundo das fotos de estúdio dos estofados */
+
+  /* cartela de tecidos: as cores das fotos, usadas chapadas em faixas e banners (uma por seção) */
+  --terracota: #B4532F;    /* texto claro */
+  --mostarda: #C8962E;     /* texto carvão */
+  --oliva: #5E6440;        /* texto claro */
+  --petroleo: #1F5662;     /* texto claro */
+  --rosa: #D9A28E;         /* texto carvão */
+  --marinho: #2E3E57;      /* texto claro */
   --areia: #E7DFD3;        /* superfícies, fundos de foto */
   --areia-clara: #EAE4DA;
   --carvao: #1D1B19;       /* texto e seções escuras (fundo do logo) */
@@ -71,7 +80,29 @@ h1, h2, h3, h4 { font-weight: 400; line-height: 1.1; letter-spacing: -0.015em; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* tipografia de apoio */
-.h-sec { font-size: var(--t-4xl); font-weight: 300; letter-spacing: -0.025em; }
+.h-sec { font-size: var(--t-3xl); font-weight: 400; letter-spacing: -0.02em; }
+
+/* rótulo acima do título, em caixa alta espaçada (como nos banners de loja de móveis) */
+.kicker { display: block; font-size: .78rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; line-height: 1.4; }
+.kicker + .h-sec, .kicker + h2, .kicker + h3 { margin-top: .6rem; }
+
+/* faixas coloridas da cartela: fundo chapado e a cor de texto que passa no contraste AA */
+.faixa { background: var(--faixa-bg); color: var(--faixa-tx); --faixa-suave: color-mix(in srgb, var(--faixa-tx) 78%, transparent); }
+.faixa .muted, .faixa .lead { color: var(--faixa-suave); }
+.faixa :focus-visible { outline-color: currentColor; }
+.faixa--terracota { --faixa-bg: var(--terracota); --faixa-tx: var(--branco); }
+.faixa--mostarda { --faixa-bg: var(--mostarda); --faixa-tx: var(--carvao); }
+.faixa--oliva { --faixa-bg: var(--oliva); --faixa-tx: var(--branco); }
+.faixa--petroleo { --faixa-bg: var(--petroleo); --faixa-tx: var(--branco); }
+.faixa--rosa { --faixa-bg: var(--rosa); --faixa-tx: var(--carvao); }
+.faixa--bordo { --faixa-bg: var(--bordo); --faixa-tx: var(--branco); }
+.faixa--marinho { --faixa-bg: var(--marinho); --faixa-tx: var(--branco); }
+/* nas faixas de fundo escuro, o botão principal fica claro; nas de fundo claro, carvão */
+.faixa .btn-cor { background: var(--faixa-tx); color: var(--faixa-bg); }
+.faixa .btn-cor:hover { background: var(--carvao); color: var(--branco); }
+.faixa--mostarda .btn-cor:hover, .faixa--rosa .btn-cor:hover { background: var(--branco); color: var(--carvao); }
+.faixa .btn-linha:hover { background: var(--faixa-tx); color: var(--faixa-bg); border-color: var(--faixa-tx); }
+.faixa .link:hover { color: inherit; opacity: .75; }
 .lead { font-size: var(--t-lg); color: var(--texto-suave); max-width: 38ch; }
 .muted { color: var(--texto-suave); }
 .small { font-size: var(--t-sm); }

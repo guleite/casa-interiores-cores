@@ -1,10 +1,11 @@
 /* Casa Interiores e Design — componentes compartilhados */
 
 /* ---------- barra de anúncio ---------- */
-.anuncio { background: var(--carvao); color: #E9E3D8; font-size: var(--t-xs); letter-spacing: .02em; }
+.anuncio { font-size: .72rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
 .anuncio-in { display: flex; justify-content: center; gap: clamp(1.5rem, 5vw, 4.5rem); min-height: 36px; align-items: center; text-align: center; }
-.anuncio a:hover { color: var(--salvia); }
-@media (max-width: 900px) { .anuncio-2, .anuncio-3 { display: none; } }
+.anuncio a:hover { opacity: .8; }
+@media (max-width: 1180px) { .anuncio-3 { display: none; } }
+@media (max-width: 760px) { .anuncio-2 { display: none; } }
 
 /* ---------- cabeçalho ---------- */
 .topo { position: sticky; top: 0; z-index: 60; background: rgba(241, 238, 233, .94); backdrop-filter: saturate(1.2) blur(10px); -webkit-backdrop-filter: saturate(1.2) blur(10px); border-bottom: 1px solid transparent; transition: border-color .3s, box-shadow .3s; }
@@ -30,7 +31,7 @@
 .has-sub.calado > .mega { opacity: 0; visibility: hidden; }
 .mega-in { display: grid; grid-template-columns: minmax(160px, 210px) minmax(0, 1fr) minmax(230px, 300px); gap: clamp(1.25rem, 2.6vw, 2.75rem); align-items: start; padding-block: 1.75rem 2rem; }
 .mega-links li + li { margin-top: .1rem; }
-.mega-links a { display: inline-block; padding: .4rem 0; font-size: var(--t-lg); font-weight: 300; transition: color .2s, transform .25s var(--ease); }
+.mega-links a { display: inline-block; padding: .4rem 0; font-size: var(--t-lg); font-weight: 400; transition: color .2s, transform .25s var(--ease); }
 .mega-links a:hover { color: var(--salvia-escura); transform: translateX(4px); }
 .mega-todos { margin-top: 1.1rem; font-size: var(--t-sm); }
 /* as fotos ocupam todo o espaço entre os links e o banner; a proporção muda com a quantidade para a altura ficar parecida */
@@ -58,7 +59,7 @@
 .nav + .acoes { margin-left: 0; }
 .ic-btn { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: background-color .2s; }
 .ic-btn:hover { background: var(--areia-clara); }
-.badge { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--salvia-escura); color: var(--branco); font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; transform: scale(0); transition: transform .3s var(--ease); }
+.badge { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--salvia-escura); color: var(--branco); font-size: 11px; font-weight: 500; line-height: 18px; text-align: center; transform: scale(0); transition: transform .3s var(--ease); }
 .badge.on { transform: scale(1); }
 .so-mobile { display: none; }
 @media (max-width: 1080px) {
@@ -88,7 +89,7 @@ body.travado { overflow: hidden; }
 .gaveta-tit { font-size: var(--t-xl); font-weight: 400; }
 .dr-menu { flex: 1; }
 .dr-menu > li { border-bottom: 1px solid var(--linha); }
-.dr-link { display: flex; align-items: center; justify-content: space-between; padding: 1rem .25rem; font-size: var(--t-xl); font-weight: 300; list-style: none; cursor: pointer; }
+.dr-link { display: flex; align-items: center; justify-content: space-between; padding: 1rem .25rem; font-size: var(--t-xl); font-weight: 400; list-style: none; cursor: pointer; }
 .dr-link::-webkit-details-marker { display: none; }
 details[open] .dr-link svg { transform: rotate(180deg); }
 .dr-sub { padding: 0 .25rem 1.1rem; }
@@ -110,7 +111,7 @@ details[open] .dr-link svg { transform: rotate(180deg); }
 .busca { position: fixed; top: 0; left: 0; right: 0; z-index: 95; background: var(--cal); padding-block: 1.25rem 2rem; box-shadow: 0 30px 60px -30px rgba(34, 32, 30, .5); transform: translateY(-105%); visibility: hidden; transition: transform .4s var(--ease), visibility .4s; max-height: 90vh; overflow-y: auto; }
 .busca.aberto { transform: none; visibility: visible; }
 .busca-top { display: flex; align-items: center; gap: .75rem; border-bottom: 1px solid var(--carvao); padding-bottom: .5rem; }
-.busca-campo { flex: 1; min-width: 0; border: 0; background: none; font-size: var(--t-2xl); font-weight: 300; padding: .5rem 0; }
+.busca-campo { flex: 1; min-width: 0; border: 0; background: none; font-size: var(--t-2xl); font-weight: 400; padding: .5rem 0; }
 .busca-campo:focus { outline: none; }
 .busca-sug, .busca-res { margin-top: 1.25rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
@@ -195,7 +196,7 @@ details[open] .dr-link svg { transform: rotate(180deg); }
 .modal-box { position: relative; max-width: 520px; padding: clamp(1.75rem, 4vw, 2.75rem); background: var(--cal); border-radius: var(--r-lg); display: grid; gap: 1rem; justify-items: start; }
 .modal-x { position: absolute; top: .75rem; right: .75rem; }
 .modal-tit { font-size: var(--t-2xl); font-weight: 400; padding-right: 2rem; }
-.tag-nativo { font-size: var(--t-xs); font-weight: 600; color: var(--salvia-escura); }
+.tag-nativo { font-size: var(--t-xs); font-weight: 500; color: var(--salvia-escura); }
 
 /* ---------- rodapé ---------- */
 .rodape { background: var(--carvao); color: #CFC7BB; padding-top: clamp(3.5rem, 7vw, 6rem); font-size: var(--t-sm); }

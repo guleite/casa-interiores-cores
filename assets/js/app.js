@@ -188,7 +188,7 @@
         '<div class="dr-sub">' + linksHTML(m) + '</div></details></li>';
     }).join('');
     return '' +
-      '<div class="anuncio" data-ipanema="Mensagem no cabeçalho" data-tipo="app"><div class="wrap anuncio-in">' +
+      '<div class="anuncio faixa faixa--terracota" data-ipanema="Mensagem no cabeçalho" data-tipo="app"><div class="wrap anuncio-in">' +
         '<span>Frete grátis no DF em compras acima de ' + CI.money(CI.freteGratis).replace(',00', '') + '</span>' +
         '<span class="anuncio-2">Até 10x sem juros no cartão</span>' +
         '<a href="sobre.html#loja" class="anuncio-3">Loja em Vicente Pires, aberta de segunda a sábado</a>' +
