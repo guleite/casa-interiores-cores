@@ -34,34 +34,52 @@
   function pix(n) { return Math.round(n * 0.95 * 100) / 100; }
   function parcela(n) { return Math.round((n / 10) * 100) / 100; }
 
+  // cor de um estofado: slug (vai na URL), nome (vai no carrinho), hex da bolinha, arquivo da foto e se está esgotada
+  function cor(slug, nome, hex, peca, esgotado) {
+    var c = { slug: slug, nome: nome, hex: hex, foto: peca + '-' + slug };
+    if (esgotado) c.esgotado = true;
+    return c;
+  }
+
   var products = [
     { id: 'sofa-ipe', nome: 'Sofá Ipê curvo', categoria: 'sofas', ambientes: ['sala'], preco: 8990, selo: 'Novo',
-      cores: [{ nome: 'Bouclé off-white', hex: '#E9E3D8' }, { nome: 'Bouclé oliva', hex: '#6E7458' }, { nome: 'Linho areia', hex: '#CDBFA9' }],
-      tamanhos: ['2,20 m', '2,60 m', '3,00 m'], material: 'Bouclé e madeira maciça', dimensoes: { l: 260, p: 105, a: 78 },
+      tecidos: [{ tipo: 'Bouclé', cores: [cor('offwhite', 'Bouclé off-white', '#E8E2D6', 'ipe'), cor('rosa', 'Bouclé rosa argila', '#C99A8C', 'ipe'), cor('salvia', 'Bouclé sálvia', '#A3AE8C', 'ipe')] },
+        { tipo: 'Linho', cores: [cor('marinho', 'Linho azul-marinho', '#2F3B5A', 'ipe')] }],
+      recorte: { perto: [45, 52], heroi: [50, 50] }, caixa: [3, 34, 93, 32],
+      tamanhos: ['2,20 m', '2,60 m', '3,00 m'], material: 'Bouclé ou linho e madeira maciça', dimensoes: { l: 260, p: 105, a: 78 },
       imgs: ['1637846048269-9c04d7b1ab6a', '1694721025063-08eff99ba558'], ambientadas: ['1605610973140-02080d1905ec', '1775029676739-86443af4010d'],
       descricao: 'Linhas curvas e assento profundo para receber a família inteira. Fabricado na nossa fábrica, com estrutura em eucalipto tratado, espuma D33 e acabamento em bouclé de toque macio.' },
     { id: 'sofa-jatoba', nome: 'Sofá Jatobá capitonê', categoria: 'sofas', ambientes: ['sala'], preco: 7490, precoAntigo: 8290,
-      cores: [{ nome: 'Veludo caramelo', hex: '#B07A3C' }, { nome: 'Veludo bordô', hex: '#6B2C2C' }, { nome: 'Veludo oliva', hex: '#5E6448' }],
-      tamanhos: ['2,10 m', '2,40 m'], material: 'Veludo e pés em madeira', dimensoes: { l: 240, p: 95, a: 82 },
+      tecidos: [{ tipo: 'Veludo', cores: [cor('mostarda', 'Veludo mostarda', '#B8862E', 'jatoba'), cor('terracota', 'Veludo terracota', '#A8431F', 'jatoba'),
+        cor('petroleo', 'Veludo azul petróleo', '#1D4A55', 'jatoba'), cor('oliva', 'Veludo oliva', '#6B6E2A', 'jatoba'),
+        cor('bordo', 'Veludo bordô', '#6E1A24', 'jatoba', true), cor('rosa', 'Veludo rosa antigo', '#C0817A', 'jatoba')] }],
+      recorte: { perto: [40, 62], heroi: [50, 70] }, caixa: [2, 53, 96, 35],
+      tamanhos: ['2,10 m', '2,40 m'], material: 'Veludo e base preta', dimensoes: { l: 240, p: 95, a: 82 },
       imgs: ['1659005766979-45ab682d1d0b', '1675767528183-628d7e46ae59'], ambientadas: ['1675767528183-628d7e46ae59', '1768946131536-39b5f3ec329d'],
       descricao: 'Capitonê discreto no encosto e veludo encorpado. Um sofá com presença, que aquece a sala sem pesar.' },
     { id: 'sofa-paranoa', nome: 'Sofá Paranoá', categoria: 'sofas', ambientes: ['sala'], preco: 6290,
-      cores: [{ nome: 'Linho oliva', hex: '#5F6B4E' }, { nome: 'Linho cru', hex: '#D8CDB9' }],
+      tecidos: [{ tipo: 'Linho', cores: [cor('cru', 'Linho cru', '#DDD3C2', 'paranoa'), cor('oliva', 'Linho oliva', '#5F6B3A', 'paranoa'),
+        cor('terracota', 'Linho terracota', '#B4532F', 'paranoa'), cor('marinho', 'Linho azul-marinho', '#2E3E57', 'paranoa')] }],
+      recorte: { perto: [40, 48], heroi: [50, 52] }, caixa: [5, 38, 90, 28],
       tamanhos: ['2,00 m', '2,30 m'], material: 'Linho e base em madeira', dimensoes: { l: 230, p: 92, a: 80 },
       imgs: ['1555041469-a586c61ea9bc', '1604061986761-d9d0cc41b0d1'], ambientadas: ['1604061986761-d9d0cc41b0d1'],
       descricao: 'Desenho reto, braços finos e almofadas soltas. Funciona bem em salas compactas de apartamento.' },
     { id: 'poltrona-nuvem', nome: 'Poltrona Nuvem', categoria: 'poltronas', ambientes: ['sala', 'quarto'], preco: 3290, selo: 'Novo',
-      cores: [{ nome: 'Bouclé off-white', hex: '#E9E3D8' }, { nome: 'Bouclé areia', hex: '#CDBFA9' }],
+      tecidos: [{ tipo: 'Bouclé', cores: [cor('offwhite', 'Bouclé off-white', '#E9E2D6', 'nuvem'), cor('rosa', 'Bouclé rosa argila', '#CF9686', 'nuvem'),
+        cor('salvia', 'Bouclé sálvia', '#9AA585', 'nuvem'), cor('mostarda', 'Bouclé mostarda', '#D4A21C', 'nuvem')] }],
+      recorte: { perto: [50, 42], heroi: [50, 51] }, caixa: [19, 32, 64, 38],
       material: 'Bouclé', dimensoes: { l: 88, p: 82, a: 70 },
       imgs: ['1684165610413-2401399e0e59', '1768946131690-247c5319f0d8'], ambientadas: ['1739980153522-23e9fbca080b'],
       descricao: 'Formas arredondadas, giratória e envolvente. Fica linda sozinha num canto de leitura.' },
     { id: 'poltrona-buriti', nome: 'Poltrona Buriti', categoria: 'poltronas', ambientes: ['sala', 'quarto'], preco: 2190,
-      cores: [{ nome: 'Linho cru', hex: '#D8CDB9' }, { nome: 'Linho oliva', hex: '#5F6B4E' }],
-      material: 'Madeira maciça e linho', dimensoes: { l: 70, p: 78, a: 86 },
+      tecidos: [{ tipo: 'Bouclé', cores: [cor('cru', 'Bouclé cru', '#E3DACB', 'buriti'), cor('terracota', 'Bouclé terracota', '#B04E2C', 'buriti'), cor('oliva', 'Bouclé oliva', '#5F6B33', 'buriti')] }],
+      recorte: { perto: [45, 55], heroi: [50, 54] }, caixa: [25, 31, 49, 46],
+      material: 'Bouclé e pés em madeira maciça', dimensoes: { l: 70, p: 78, a: 86 },
       imgs: ['1634148737510-727f137375e0', '1634148739177-775032f3feb1'], ambientadas: ['1634148739177-775032f3feb1'],
-      descricao: 'Braços em madeira maciça torneada e assento em linho. Leve no visual, firme no uso.' },
-    { id: 'poltrona-pequi', nome: 'Poltrona Pequi', categoria: 'poltronas', ambientes: ['sala', 'office'], preco: 3890,
-      cores: [{ nome: 'Couro caramelo', hex: '#A5683F' }, { nome: 'Couro café', hex: '#4E3426' }],
+      descricao: 'Encosto alto, bouclé macio e pés em madeira maciça. Leve no visual, firme no uso.' },
+    { id: 'poltrona-pequi', nome: 'Poltrona Pequi', categoria: 'poltronas', ambientes: ['office', 'sala'], preco: 3890,
+      tecidos: [{ tipo: 'Couro', cores: [cor('caramelo', 'Couro caramelo', '#B8642F', 'pequi'), cor('cafe', 'Couro café', '#4E2E22', 'pequi'), cor('musgo', 'Couro verde musgo', '#3F5426', 'pequi')] }],
+      recorte: { perto: [45, 30], heroi: [50, 52] }, caixa: [21, 15, 60, 76],
       material: 'Couro natural', dimensoes: { l: 74, p: 72, a: 80 },
       imgs: ['1612372606404-0ab33e7187ee', '1571829604981-ea159f94e5ad'], ambientadas: ['1612372606404-0ab33e7187ee'],
       descricao: 'Couro natural com costura aparente. Ganha tons mais profundos com o tempo de uso.' },
@@ -193,10 +211,65 @@
     }
   };
 
+  /* ---------- tecidos e cores com foto (estofados) ----------
+     p.cores continua sendo a lista de cores de todo produto: nos estofados ela é montada a partir de p.tecidos.
+     No carrinho a cor fica guardada pelo nome; na URL da página de produto, pelo slug. */
+  products.forEach(function (p) {
+    if (!p.tecidos) return;
+    p.cores = [];
+    p.tecidos.forEach(function (t) { t.cores.forEach(function (c) { c.tipo = t.tipo; p.cores.push(c); }); });
+  });
+
+  function foto(arquivo, tam) { return 'assets/img/prod/' + (tam === 'm' ? 'm/' : '') + arquivo + '.jpg'; }
+  function corPorSlug(p, slug) { for (var i = 0; i < p.cores.length; i++) if (p.cores[i].slug && p.cores[i].slug === slug) return p.cores[i]; return null; }
+  function corPorNome(p, nome) { for (var i = 0; i < p.cores.length; i++) if (p.cores[i].nome === nome) return p.cores[i]; return null; }
+  function corPadrao(p) { for (var i = 0; i < p.cores.length; i++) if (!p.cores[i].esgotado) return p.cores[i]; return p.cores[0]; }
+  function corInicial(p, slug) { return corPorSlug(p, slug) || corPadrao(p); }
+  function normalizaCor(p, nome) { return corPorNome(p, nome) ? nome : corPadrao(p).nome; }
+  function podeComprar(p, nome) { var c = corPorNome(p, nome); return !(c && c.esgotado); }
+  function fotoDaCor(p, nome, tam) { var c = corPorNome(p, nome); return c && c.foto ? foto(c.foto, tam) : null; }
+
+  /* O que dizer sobre cada tecido (textos a confirmar com a loja). */
+  var TECIDOS = {
+    'Veludo': { composicao: '100% poliéster com toque aveludado', toque: 'Macio e encorpado, com um brilho suave que muda com a luz.',
+      limpeza: 'Aspirador com bocal macio toda semana. Manchas: pano úmido com sabão neutro, sem esfregar.',
+      pets: 'Não solta fiapos e os pelos saem com escova. Unhas podem marcar o pelo do tecido.',
+      uso: 'Para salas com presença e cor forte.' },
+    'Bouclé': { composicao: 'Poliéster e acrílico em fios com laçadas', toque: 'Fofo e texturizado, aconchegante no inverno e fresco no verão.',
+      limpeza: 'Aspirador com bocal macio. Manchas: espuma de sabão neutro e pano branco, sem esfregar.',
+      pets: 'Pouco indicado: as laçadas podem puxar com unhas de gatos e cachorros.',
+      uso: 'Para cantos de leitura e peças de formas arredondadas.' },
+    'Linho': { composicao: 'Linho misto (linho, algodão e poliéster)', toque: 'Seco e fresco, com aspecto natural levemente amassado.',
+      limpeza: 'Aspirador e pano úmido. Capas removíveis podem ir à lavanderia.',
+      pets: 'Boa escolha para casas com crianças: trama firme e fácil de limpar.',
+      uso: 'Para o uso de todo dia e salas com muita luz.' },
+    'Couro': { composicao: 'Couro bovino natural', toque: 'Liso e firme no começo, fica mais macio e escuro com o uso.',
+      limpeza: 'Pano seco ou levemente úmido. Hidratante para couro a cada 6 meses.',
+      pets: 'Resistente e não acumula pelos. Unhas podem riscar a superfície.',
+      uso: 'Para escritório e para quem quer uma peça que dure décadas.' }
+  };
+
+  /* Famílias de cor do filtro da categoria. A primeira que bate com o nome (sem acento) vale. */
+  var FAMILIAS = [
+    { v: 'madeiras', nome: 'Madeiras', hex: '#8A6446', re: /freijo|nogueira|carvalho|demolicao/ },
+    { v: 'vinhos', nome: 'Vinhos', hex: '#6B2C2C', re: /bordo/ },
+    { v: 'rosas', nome: 'Rosas', hex: '#D9A28E', re: /rosa/ },
+    { v: 'amarelos', nome: 'Amarelos', hex: '#C8962E', re: /mostarda/ },
+    { v: 'azuis', nome: 'Azuis', hex: '#1F5662', re: /petroleo|marinho/ },
+    { v: 'verdes', nome: 'Verdes', hex: '#5E6440', re: /oliva|salvia|musgo/ },
+    { v: 'terrosos', nome: 'Terrosos', hex: '#B4532F', re: /terracota|caramelo|cafe|terra|ferrugem/ },
+    { v: 'neutros', nome: 'Neutros', hex: '#E9E3D8', re: /off-white|cru|areia|juta|cupula|preta/ }
+  ];
+  function semAcento(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function familiaDaCor(nome) { var n = semAcento(nome); for (var i = 0; i < FAMILIAS.length; i++) if (FAMILIAS[i].re.test(n)) return FAMILIAS[i].v; return null; }
+
   window.CI = {
     P: P, img: img, money: money, pix: pix, parcela: parcela,
     products: products, categories: categories, ambientes: ambientes, colecoes: colecoes, subs: subs, compreJunto: compreJunto,
     byId: byId, catName: catName, ambName: ambName, frete: frete,
+    foto: foto, corPorSlug: corPorSlug, corPorNome: corPorNome, corPadrao: corPadrao, corInicial: corInicial,
+    normalizaCor: normalizaCor, podeComprar: podeComprar, fotoDaCor: fotoDaCor,
+    TECIDOS: TECIDOS, FAMILIAS: FAMILIAS, familiaDaCor: familiaDaCor,
     whatsapp: 'https://wa.me/5561981957946',
     freteGratis: 1500
   };
